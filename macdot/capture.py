@@ -46,6 +46,8 @@ def _library(path):
     library = C.CDLL(str(Path(path).resolve(strict=True)))
     library.ll_start.argtypes = [C.c_int32] * 7
     library.ll_start.restype = C.c_void_p
+    library.ll_start_card.argtypes = [C.c_int32] * 6
+    library.ll_start_card.restype = C.c_void_p
     library.ll_read.argtypes = [C.c_void_p, C.c_void_p, C.c_int32, C.POINTER(C.c_int32)]
     library.ll_read.restype = C.c_int32
     library.ll_stop.argtypes = [C.c_void_p]
@@ -88,7 +90,8 @@ class Capture:
     thread and should enqueue work without blocking. rect uses Qt logical
     coordinates, relative to the primary display (display_index=0).
     """
-    def __init__(self, path=None):
+    def __init__(self, path=None, *, fixture_pid=None):
+        self._fixture_pid = fixture_pid
         self._path = path
         self._condition = threading.Condition()
         self._reader = None
@@ -147,7 +150,12 @@ class Capture:
                 with self._condition:
                     if generation != self._generation:
                         continue
-                    handle = lib.ll_start(*rect, video, audio, interval_ms)
+                    if self._fixture_pid is None:
+                        handle = lib.ll_start(*rect, video, audio, interval_ms)
+                    else:
+                        if not video or audio:
+                            raise ValueError("模拟新闻窗口仅允许画面测试")
+                        handle = lib.ll_start_card(*rect, self._fixture_pid, interval_ms)
                 try:
                     while generation == self._generation:
                         rate = C.c_int32()

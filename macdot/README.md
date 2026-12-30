@@ -46,3 +46,15 @@ QT_QPA_PLATFORM=offscreen "$BUILD_ROOT/dist/LiveLens.app/Contents/MacOS/LiveLens
 ## 验收后
 
 收到明确指令后先重查远端 `feature/macos-dot`，如已存在需核实提交和所有权。仅同步本分支，禁止强制推送。若将来单独获准正式发行，需固定开发团队 ID、签名、公证和复查第三方分发条件，再通过临时副本演练升级及回退。独立标签为 `mac-dot-vX.Y.Z`，整包为 `LiveLens-X.Y.Z-Mac-Dot-arm64.zip`，ZIP 根目录为 `LiveLens.app/`，保留框架符号链接。发布时须保留 Windows 的 latest 发现路径，避免把独立 Mac 发布设为仓库默认最新版本，并分别验证三个平台的下载入口与更新查询。
+
+## 经用户确认的真机检查
+
+仅在使用者明确同意测试系统播放混音和模拟新闻卡后运行。暂停其他音频，在应用内按「开始测试」，并由本人完成系统授权。首次授权如需重启，则重新运行命令。使用者可随时点击悬浮条的「停止」。
+
+```sh
+check_folder="$(mktemp -d "$TMPDIR/livelens-check.XXXXXXXX")"
+open -n -W "$BUILD_ROOT/dist/LiveLens.app" --args --check-system "$check_folder/status.json"
+cat "$check_folder/status.json"
+```
+
+这项检查由一个临时子进程展示固定模拟新闻卡，播放两次合成英语。测试专用视频流在系统层同时限制子进程、窗口标题、边界和源矩形，匹配失败即中止。另一条只读系统播放的流使用正常采集过滤器，排除本进程。测试上限约 20 秒，只写布尔结果，不写识别文本、媒体或截屏。朗读标志仅证明系统播放器成功开始播放。测试不验证真实全屏，也不能证明所有环境中都没有回声。

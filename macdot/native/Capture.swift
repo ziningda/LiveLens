@@ -106,7 +106,11 @@ final class ScreenInput: NSObject, SCStreamOutput, SCStreamDelegate {
     // Accessed only by the single poller, never from a SCK callback.
     private var preflightDeadline = DispatchTime.now() + .seconds(1)
 
-    init(_ plan: CapturePlan) { self.plan = plan }
+    let fixturePID: Int32?
+    init(_ plan: CapturePlan, fixturePID: Int32? = nil) {
+        self.plan = plan
+        self.fixturePID = fixturePID
+    }
 
     func begin() async {
         do {
@@ -120,7 +124,20 @@ final class ScreenInput: NSObject, SCStreamOutput, SCStreamDelegate {
                   bounds == CGDisplayBounds(displayID) else { throw InputError.bounds }
             let mine = content.applications.filter { $0.processID == getpid() }
             guard !mine.isEmpty else { throw InputError.filter }
-            let filter = SCContentFilter(display: display, excludingApplications: mine, exceptingWindows: [])
+            let filter: SCContentFilter
+            if let pid = fixturePID {
+                // The opt-in hardware check must never fall back to a desktop
+                // crop, even if a different app obscures the test card.
+                let cards = content.windows.filter {
+                    $0.owningApplication?.processID == pid && $0.isOnScreen &&
+                    $0.title == "LiveLens Mac Dot · News Fixture" && $0.frame == plan.rect
+                }
+                guard pid > 1, pid != getpid(), cards.count == 1,
+                      plan.video, !plan.audio else { throw InputError.filter }
+                filter = SCContentFilter(display: display, including: cards)
+            } else {
+                filter = SCContentFilter(display: display, excludingApplications: mine, exceptingWindows: [])
+            }
             let stream = SCStream(filter: filter, configuration: plan.configuration(), delegate: self)
             if plan.video {
                 try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: DispatchQueue(label: "macdot.video"))
@@ -231,6 +248,16 @@ public func start(_ x: Int32, _ y: Int32, _ w: Int32, _ h: Int32, _ video: Int32
                   _ intervalMS: Int32) -> UnsafeMutableRawPointer {
     let input = ScreenInput(CapturePlan(rect: CGRect(x: Int(x), y: Int(y), width: Int(w), height: Int(h)),
                                         video: video != 0, audio: audio != 0, intervalMS: intervalMS))
+    Task { await input.begin() }
+    return Unmanaged.passRetained(input).toOpaque()
+}
+
+@_cdecl("ll_start_card")
+public func startCard(_ x: Int32, _ y: Int32, _ w: Int32, _ h: Int32, _ pid: Int32,
+                      _ intervalMS: Int32) -> UnsafeMutableRawPointer {
+    let plan = CapturePlan(rect: CGRect(x: Int(x), y: Int(y), width: Int(w), height: Int(h)),
+                           video: true, audio: false, intervalMS: intervalMS)
+    let input = ScreenInput(plan, fixturePID: pid)
     Task { await input.begin() }
     return Unmanaged.passRetained(input).toOpaque()
 }

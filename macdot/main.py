@@ -1409,6 +1409,12 @@ def run():
         return validate(app,sys.argv[2])
     if not app.primaryScreen():
         return 2
+    if sys.argv[1:]==["--news-fixture"]:
+        import system_check
+        return system_check.player(app)
+    if len(sys.argv)==3 and sys.argv[1]=="--check-system":
+        import system_check
+        return system_check.run(app, Main(test=True),sys.argv[2])
     window=Main()
     window.show()
     app.aboutToQuit.connect(lambda:window.stop(False))
