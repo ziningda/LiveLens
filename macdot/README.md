@@ -58,3 +58,24 @@ cat "$check_folder/status.json"
 ```
 
 这项检查由一个临时子进程展示固定模拟新闻卡，播放两次合成英语。测试专用视频流在系统层同时限制子进程、窗口标题、边界和源矩形，匹配失败即中止。另一条只读系统播放的流使用正常采集过滤器，排除本进程。测试上限约 20 秒，只写布尔结果，不写识别文本、媒体或截屏。朗读标志仅证明系统播放器成功开始播放。测试不验证真实全屏，也不能证明所有环境中都没有回声。
+
+### 独立播放器复测
+
+本机测试中，程序自己的新闻卡子进程播报时，`system_audio` 为 `false`。使用其他应用播放同一句合成新闻后，系统回放、英语识别、中文翻译与朗读检查均通过。保留应用的声音排除设置，使用独立播放器模拟浏览器直播。以下命令在开发环境中只生成固定英文样句。请使用新的结果目录，先暂停其他声音并确认测试范围。
+
+```sh
+check_folder="$(mktemp -d "$TMPDIR/livelens-news.XXXXXXXX")"
+PYTHONPATH=macdot python -B -c 'from voice import render_local; import sys; sys.stdout.buffer.write(render_local("Here is the latest news from London.", "en"))' > "$check_folder/news.wav"
+open -n "$BUILD_ROOT/dist/LiveLens.app" --args --check-system "$check_folder/status.json"
+```
+
+按「开始测试」并看到模拟新闻卡后，立即在同一终端执行下面的播放命令。若取消测试，跳过播放。
+
+```sh
+sleep 2
+/usr/bin/afplay "$check_folder/news.wav"
+sleep 5
+/usr/bin/afplay "$check_folder/news.wav"
+```
+
+等测试窗口关闭后用 `cat "$check_folder/status.json"` 核对所有标志。不要将合成样本、测试报告或用户设置纳入提交。
