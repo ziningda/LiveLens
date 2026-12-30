@@ -1,0 +1,17 @@
+native/*.dylib
+*.app/
+*.dmg
+*.wav
+*.aiff
+*.txt.bak
+*.plist
+*.json
+*.ini
+*.log
+*.key
+*.pem
+*.p12
+*.mobileprovision
+models/
+tessdata/
+validation/

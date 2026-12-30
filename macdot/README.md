@@ -1,0 +1,48 @@
+# 映译 LiveLens Mac 版
+
+从 Windows 标签 `v1.1.0`（`59dc91fb173609c4f1a95ba2413c35bb422bb661`）独立移植。分支为 `feature/macos-dot`。本目录包含 Mac 的代码、构建和测试。仓库根目录的文档、`src` 和 Windows 构建方式保留原样。NLLB 仅限非商业使用，许可见 [NOTICE.md](NOTICE.md)。
+
+## 在 Mac 上调试
+
+本机使用 Apple Silicon、macOS 27.4、Command Line Tools、Swift 6.4.4、Python 3.12 arm64。构建目标最低 macOS 14，仅在本机系统测试。需要可用的 macOS 15 及以上 SDK。下列命令从仓库根目录运行。建议只在新建的隔离环境里安装依赖。
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r macdot/requirements.txt
+python prepare_assets.py --only models
+python prepare_assets.py --only ocr
+python prepare_assets.py --only models --check
+python prepare_assets.py --only ocr --check
+export BUILD_ROOT="$(mktemp -d "$TMPDIR/livelens-macdot.XXXXXXXX")"
+PYTHON="$(command -v python)" bash macdot/build.sh
+open "$BUILD_ROOT/dist/LiveLens.app"
+```
+
+构建脚本只校验模型与识别包。下载由前两条资源准备命令执行，切勿运行默认的 Windows 语音准备。macOS 语音使用原生 arm64 动态库。为避免云盘给 framework 添加 Finder 元数据，先在系统临时目录完成签名。构建不会安装、推送或发布。调试时可把本次构建的 `libCapture.dylib` 复制到 `macdot/native/`，执行 `python macdot/main.py`。源码启动与打包应用属于不同的系统授权身份，优先从打包应用试用。
+
+## 模块
+
+- `main.py` 由同标签的 Qt 控制面板、悬浮条、记录和升级窗口移植，偏好独立保存。三种字幕的开关仅控制可见性。采集范围在启动前确认，停止时撤销数据流。切换采集源需先停止。
+- `native/Capture.swift` 通过 ScreenCaptureKit 的主显示器过滤器和源矩形裁剪，过滤当前进程窗口和声音。音频仅来自系统播放混音，框选不限制系统声音。程序不申请麦克风权限，不将媒体写入磁盘。授权失效、屏幕变化或无法排除程序自身都会停采。
+- `capture.py` 将 Swift 的有界缓冲转换为图像和 16 kHz 单声道 PCM。`live_ocr.py` 复用 Tesseract 与原版排版，增加浅底标题、阿拉伯语文字条和中文分段修复。`overlay.py` 用 Qt 逻辑点统一坐标，普通文字区域鼠标穿透。
+- `session.py` 继承原始会话的字幕翻译、停顿提前识别与顺序交接。共用原始 `engines.py`、`quality.py`、`news_terms.py`、`headlines.py`，保留小批量、缓存、数字金额修复、简繁转换及过期语音只入记录等策略。`voice.py` 通过 eSpeak NG 合成本机语言，AVAudioPlayer 在本进程播放，避免另开系统播放器。
+- `hotkeys.py` 注册 Control + Option + Command + S 停止、Control + Option + Command + T 切换原文。若冲突可用控制条或菜单栏。
+- `mac_updates.py` 每天按需读取 GitHub 正式版列表，拒绝其他平台渠道、预发布版、错误地址、大小或摘要不符、签名或身份不匹配的包。仅在用户确认后安装。暂存后做 APFS 原子交换，以新应用确认启动为成功依据，失败时交换回退。此试用版没有正式 Developer ID，检查功能可用，真实安装被禁用。
+
+## 离线回归
+
+```sh
+python -B macdot/tests/run.py
+python -B macdot/tests/check_ocr_languages.py
+swiftc -swift-version 5 -target arm64-apple-macos14.0 -module-cache-path "$BUILD_ROOT/swift-cache" macdot/native/Capture.swift macdot/tests/CaptureChecks.swift -o "$BUILD_ROOT/test-capture"
+"$BUILD_ROOT/test-capture"
+mkdir -p "$BUILD_ROOT/check"
+QT_QPA_PLATFORM=offscreen "$BUILD_ROOT/dist/LiveLens.app/Contents/MacOS/LiveLens" --check "$BUILD_ROOT/check"
+```
+
+最后一项通过打包入口使用 Qt 控件、模拟画面和本机合成语音验证整个会话。检查目录仅供测试，写入示例图、合成文本和 JSON 报告。如果另放 16 位单声道的合成新闻测试文件 `sample.wav`，还会进行独立的 Whisper 测试。真实系统采集须在授权的设备上由用户明确选择来源。不要提交任何检查产物。
+
+## 验收后
+
+收到明确指令后先重查远端 `feature/macos-dot`，如已存在需核实提交和所有权。仅同步本分支，禁止强制推送。若将来单独获准正式发行，需固定开发团队 ID、签名、公证和复查第三方分发条件，再通过临时副本演练升级及回退。独立标签为 `mac-dot-vX.Y.Z`，整包为 `LiveLens-X.Y.Z-Mac-Dot-arm64.zip`，ZIP 根目录为 `LiveLens.app/`，保留框架符号链接。发布时须保留 Windows 的 latest 发现路径，避免把独立 Mac 发布设为仓库默认最新版本，并分别验证三个平台的下载入口与更新查询。
