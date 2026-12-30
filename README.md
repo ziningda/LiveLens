@@ -44,6 +44,10 @@
 - 语音按停顿分段，字幕会有延迟。快速滚动、低清画面、人名和口音可能导致遗漏或误译。自动分类出错时可以框选标题。
 - 画面字幕要求 Windows 10 2004 或更新版本，朗读建议 Windows 11。发布包面向 Windows x64，目前没有 Mac 应用。
 
+## 反馈与建议
+
+遇到问题，或想让映译支持新的使用场景？登录 GitHub 后，可[提交使用问题或功能建议](https://github.com/ziningda/LiveLens/issues/new/choose)，也可以[查看已有反馈](https://github.com/ziningda/LiveLens/issues)。请说明软件版本、Windows 版本、语种和复现步骤。反馈会公开显示，请勿提交私人录屏、音频或翻译记录。
+
 ## 开发与许可
 
 [构建和测试](BUILD.md) · [依赖与模型许可](第三方说明.md) · [更新记录](CHANGELOG.md)
