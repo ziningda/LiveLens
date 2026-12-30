@@ -19,7 +19,7 @@ def pack(app,out):
                     "译文对比.html","licenses/OpenCC/LICENSE","_internal/opencc/clib/share/opencc/s2tw.json",
                     "_internal/opencc/clib/share/opencc/t2s.json"))
     out.mkdir(exist_ok=True,parents=True)
-    archive=out/"LiveLens-1.0.1-Windows-x64-Portable.zip"
+    archive=out/"LiveLens-1.1.0-Windows-x64-Portable.zip"
     paths=sorted(app.rglob("*"))
     with ZipFile(archive.with_suffix(".partial"),"w",compression=ZIP_DEFLATED,compresslevel=1) as z:
         for p in paths:

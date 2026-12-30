@@ -1,3 +1,36 @@
+# 映译 LiveLens v1.1.0 · Windows 免安装版
+
+## 下载映译 LiveLens v1.1.0
+
+| 你当前的版本 | 下载一个文件即可 |
+| --- | --- |
+| 首次使用或旧版文件缺失 | [Windows 免安装版（约 1.57 GB）](https://github.com/ziningda/LiveLens/releases/download/v1.1.0/LiveLens-1.1.0-Windows-x64-Portable.zip) |
+| v1.0.0 | [从 v1.0.0 直接升级（约 11 MB）](https://github.com/ziningda/LiveLens/releases/download/v1.1.0/LiveLens-Update-1.0.0-to-1.1.0-Windows.zip) |
+| v1.0.1 | [从 v1.0.1 直接升级（约 10 MB）](https://github.com/ziningda/LiveLens/releases/download/v1.1.0/LiveLens-Update-1.0.1-to-1.1.0-Windows.zip) |
+
+**首次使用**请将完整包解压到可写目录，双击 `LiveLens.exe`。建议使用 Windows 11 的 64 位系统。无需登录或填写 API 密钥。
+
+**从旧版升级**请先导出需保留的翻译记录，从托盘退出映译。解压对应的小更新包，把里面 `LiveLens` 文件夹的全部内容复制到旧版 `LiveLens.exe` 旁，合并文件夹并替换同名文件。保留原来的 `_internal`、`models`、`ocrpacks` 和 `LiveLens.ini`。小更新包不能单独运行。v1.0.0 和 v1.0.1 这次需要手动升级，均可直达 v1.1.0。
+
+## 以后可以一键升级
+
+- 默认每天最多检查一次正式更新。可在「更多选项」关闭自动检查或点「立即检查」。
+- 有新程序时，先停止翻译，点「一键升级」。程序优先选择匹配的小包，缺少对应补丁时会标明完整包的大小。确认后自动下载、校验、安装并重启。
+- 未导出的翻译记录会先提醒。下载校验失败时保持原版，安装或启动失败时尝试恢复旧版。更新时请保持应用目录及其上级目录可写，关闭其他映译窗口。
+- 识别包仍为 v1.0.0，无需重下。[独立识别包](https://github.com/ziningda/LiveLens/releases/download/v1.1.0/LiveLens-OCR-1.0.0.zip) 仅供修复。各压缩包均提供同名 SHA-256 校验文件。
+
+## 中文翻译和语音字幕
+
+本版包含 v1.0.1 的翻译优化。28 种外语译成中文时，改进了新闻栏目、部分时间、金额和条件句。语音在停顿时提前识别，确认分段和音频一致后复用结果。主面板的「译文对比」提供 256 组新旧译文。
+
+同一段两句英文合成播报每版回放 4 次，v1.0.0 到 v1.0.1 的平均出字等待由 1.38 秒降至 1.02 秒。另测 24 句英文，8 句一批的平均翻译时间由 1.489 秒变为 1.563 秒。实际直播仍会受语速、背景音和电脑负载影响。复杂长句仍可能漏译。
+
+翻译全程在本地完成。检查或安装更新时会连接 GitHub。程序未做代码签名，内置翻译模型限非商业使用。
+
+[使用说明](https://github.com/ziningda/LiveLens/blob/v1.1.0/使用说明.md) · [第三方许可](https://github.com/ziningda/LiveLens/blob/v1.1.0/第三方说明.md) · [反馈问题和建议](https://github.com/ziningda/LiveLens/issues/new/choose) · [历史版本](https://github.com/ziningda/LiveLens/releases)
+
+---
+
 # 映译 LiveLens v1.0.1 · Windows 免安装版
 
 ## 选择下载

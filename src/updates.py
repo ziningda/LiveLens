@@ -5,7 +5,7 @@ import json
 import re
 from urllib.request import Request, urlopen
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 PROJECT = "ziningda/LiveLens"
 RELEASE_URL = "https://github.com/" + PROJECT + "/releases/latest"
 API = "https://api.github.com/repos/" + PROJECT + "/releases/latest"
@@ -42,7 +42,7 @@ def compare(data, local_ocr):
     return available
 
 
-def check(local_ocr):
+def latest():
     req = Request(API, headers={"User-Agent":"LiveLens-update-check",
                                 "Accept":"application/vnd.github+json"})
     with urlopen(req, timeout=8) as response:
@@ -51,5 +51,9 @@ def check(local_ocr):
         data = response.read(512*1024+1)
     if len(data)>512*1024:
         raise ValueError("Unexpected release metadata size")
-    return compare(json.loads(data), local_ocr)
+    return json.loads(data)
+
+
+def check(local_ocr):
+    return compare(latest(),local_ocr)
 

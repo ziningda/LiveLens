@@ -13,6 +13,10 @@ import json
 from collections import deque
 import wave
 
+if __name__=="__main__" and len(sys.argv)==4 and sys.argv[1]=="--apply-update":
+    import upgrade
+    sys.exit(upgrade.worker(sys.argv[2],sys.argv[3]))
+
 os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 os.environ.setdefault("OMP_NUM_THREADS","4")
@@ -23,7 +27,7 @@ from PySide6.QtGui import QIcon, QPainter, QPixmap, QColor, QPen, QPainterPath, 
 from PySide6.QtWidgets import (
     QApplication, QWidget, QLabel, QPushButton, QCheckBox, QComboBox, QVBoxLayout, QHBoxLayout, QFormLayout,
     QFrame, QSizePolicy, QDialog, QMessageBox, QSystemTrayIcon, QMenu,
-    QTextBrowser, QTabWidget, QFileDialog, QProgressBar, QScrollArea
+    QTextBrowser, QTabWidget, QFileDialog, QProgressBar, QScrollArea, QProgressDialog
 )
 import sample
 import overlay
@@ -31,6 +35,8 @@ from session import Options, Session, translate_frame
 from engines import Translator, Speech, LANGUAGES
 import live_ocr
 import updates
+import upgrade
+import update_download
 from updates import VERSION
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtCore import QUrl
@@ -363,6 +369,8 @@ class Hotkeys(QAbstractNativeEventFilter):
 class Signals(QObject):
     event=Signal(int,str,object)
     checked=Signal(object)
+    upgrading=Signal(str,int)
+    prepared=Signal(object,object)
 
 
 class Settings(QDialog):
@@ -408,8 +416,19 @@ class Settings(QDialog):
         self.update_info.setWordWrap(True)
         main.update_message.connect(self.update_info.setText)
         layout.addWidget(self.update_info)
-        layout.addWidget(button("在 GitHub 查看最新正式版",main.open_release,"textbtn"))
+        self.install=button("一键升级", self.install_update,"light")
+        self.install.setEnabled(main.update_asset is not None)
+        main.update_message.connect(self.refresh_upgrade)
+        layout.addLayout(row(self.install,button("在 GitHub 查看最新正式版",main.open_release,"textbtn")))
+        self.owner=main
         layout.addLayout(row(None,button("取消",self.reject),button("确定",self.accept,"light")))
+
+    def refresh_upgrade(self,*args):
+        self.install.setEnabled(self.owner.update_asset is not None and not self.owner.checking)
+
+    def install_update(self):
+        self.accept()
+        QTimer.singleShot(0,self.owner.offer_upgrade)
 
 
 class Main(QWidget):
@@ -421,6 +440,12 @@ class Main(QWidget):
         self.signals=Signals()
         self.signals.event.connect(self.handle)
         self.signals.checked.connect(self.checked_update)
+        self.signals.upgrading.connect(self.upgrade_progress)
+        self.signals.prepared.connect(self.upgrade_ready)
+        self.update_asset=None
+        self.upgrade_dialog=None
+        self.upgrade_cancel=None
+        self.log_dirty=False
         self.checking=False
         self.auto_update=True
         self.last_check=0
@@ -430,7 +455,7 @@ class Main(QWidget):
             updates.version_tuple(self.ocr_version)
         except (OSError,ValueError):
             self.ocr_version="0.0.0"
-        self.update_text=f"程序 v{VERSION}  ·  识别包 v{self.ocr_version}  ·  仅查询 GitHub 版本信息"
+        self.update_text=f"程序 v{VERSION}  ·  识别包 v{self.ocr_version}  ·  检查后可一键升级"
         self.serial=0
         self.session=None
         self.retired=[]
@@ -508,7 +533,7 @@ class Main(QWidget):
         available=live_ocr.bundled_languages()
         badge=label(f"本地离线   ·   {len(available)} 种识别语言","badge")
         badge.setToolTip("内置画面文字识别包\n"+"、".join(LANGUAGES[c] for c in available if c in LANGUAGES))
-        self.update_link=button("发现新版本",self.open_release,"textbtn")
+        self.update_link=button("发现新版本",self.offer_upgrade,"textbtn")
         self.update_link.hide()
         top=row(icon,label("映译","heading"),label("LiveLens","brand"),label("v"+VERSION,"small"),None,
                 button("译文对比",self.open_comparison,"textbtn"),self.update_link,badge,gap=11)
@@ -766,7 +791,7 @@ class Main(QWidget):
             self.check_now()
 
     def check_now(self):
-        if self.checking:
+        if self.checking or self.upgrade_dialog is not None:
             return
         self.checking=True
         self.last_check=int(time.time())
@@ -777,7 +802,9 @@ class Main(QWidget):
         self.update_message.emit(self.update_text)
         def fetch():
             try:
-                result=updates.check(self.ocr_version)
+                data=updates.latest()
+                result=(updates.compare(data,self.ocr_version),
+                        update_download.choose_asset(data,VERSION))
             except Exception:
                 result=None
             try:
@@ -788,15 +815,107 @@ class Main(QWidget):
 
     def checked_update(self,result):
         self.checking=False
+        self.update_asset=None
+        if isinstance(result,tuple):
+            result,self.update_asset=result
+        self.update_link.setVisible(bool(result))
         if result is None:
             self.update_text="暂时无法连接 GitHub 或读取版本信息，离线翻译可继续使用。"
         else:
             self.new_version="、".join(result)
-            self.update_link.setVisible(bool(result))
+            self.update_link.setText("一键升级" if self.update_asset else "查看更新")
             self.update_link.setToolTip(self.new_version)
             self.update_text=("发现更新  ·  "+self.new_version if result else
                               f"程序 v{VERSION} 和识别包 v{self.ocr_version} 已是最新正式版")
         self.update_message.emit(self.update_text)
+
+    def offer_upgrade(self):
+        if self.upgrade_dialog is not None or self.checking:
+            return
+        asset=self.update_asset
+        if not asset:
+            self.open_release()
+            return
+        if self.session is not None or self.busy:
+            QMessageBox.information(self,"直播翻译正在运行","请先停止翻译，再选择一键升级。")
+            return
+        if not getattr(sys,"frozen",False):
+            self.open_release()
+            return
+        if self.log_dirty and self.records:
+            answer=QMessageBox.question(self,"保留翻译记录",
+                "重启会清空尚未导出的翻译记录。要先导出吗？\n选择「否」将放弃这些记录。",
+                QMessageBox.Yes|QMessageBox.No|QMessageBox.Cancel,QMessageBox.Cancel)
+            if answer==QMessageBox.Cancel or (answer==QMessageBox.Yes and not self.save_log()):
+                return
+        kind="小更新包" if asset["patch"] else "完整包"
+        confirm=QMessageBox(self)
+        confirm.setWindowTitle("映译 · 一键升级")
+        confirm.setText(f"升级到 LiveLens v{asset['version']}？")
+        confirm.setInformativeText(f"从 GitHub 下载{kind}（约 {asset['size']/1000000:.1f} MB）。校验通过后自动安装并重启，保留现有设置。")
+        go=confirm.addButton("升级并重启",QMessageBox.AcceptRole)
+        confirm.addButton("稍后",QMessageBox.RejectRole)
+        confirm.exec()
+        if confirm.clickedButton()!=go:
+            return
+        self.begin_upgrade(asset)
+
+    def begin_upgrade(self,asset):
+        dialog=QProgressDialog("正在连接 GitHub…","取消",0,100,self)
+        dialog.setWindowTitle("映译 · 正在升级")
+        dialog.setWindowModality(Qt.ApplicationModal)
+        dialog.setAutoClose(False)
+        dialog.setAutoReset(False)
+        dialog.setMinimumWidth(380)
+        dialog.setMinimumDuration(0)
+        self.upgrade_cancel=stop=threading.Event()
+        self.upgrade_dialog=dialog
+        dialog.canceled.connect(stop.set)
+        dialog.setValue(0)
+        dialog.show()
+        def fetch():
+            try:
+                staged=upgrade.prepare(asset,self.signals.upgrading.emit,stop)
+            except Exception as exc:
+                self.signals.prepared.emit(None,exc)
+            else:
+                self.signals.prepared.emit(staged,None)
+        threading.Thread(target=fetch,name="LiveLens upgrade",daemon=True).start()
+
+    def upgrade_progress(self,message,percent):
+        dialog=self.upgrade_dialog
+        if dialog and not self.upgrade_cancel.is_set():
+            dialog.setLabelText(message+"…")
+            dialog.setValue(percent)
+
+    def upgrade_ready(self,prepared,error):
+        dialog=self.upgrade_dialog
+        stop=self.upgrade_cancel
+        self.upgrade_dialog=None
+        self.upgrade_cancel=None
+        if dialog is not None:
+            dialog.hide()
+            dialog.deleteLater()
+        if stop is None or stop.is_set() or isinstance(error,InterruptedError):
+            if prepared:
+                upgrade.cancel(prepared)
+            self.set_status("已取消升级，当前版本保持不变")
+            return
+        if not error:
+            try:
+                if self.session or self.busy:
+                    raise RuntimeError("请停止翻译后重试。")
+                if self.prefs is not None:
+                    self.prefs.sync()
+                upgrade.commit(prepared)
+            except Exception as exc:
+                upgrade.cancel(prepared)
+                error=exc
+            else:
+                self.close()
+                return
+        detail=str(error) if isinstance(error,(ValueError,RuntimeError)) else "请检查网络、磁盘空间和目录写入权限。"
+        QMessageBox.warning(self,"未能升级",f"{detail}\n当前版本未更改。也可以从「更多选项」打开 GitHub 手动下载。")
 
     def set_auto_hide(self,enabled):
         self.auto_hide=enabled
@@ -1108,6 +1227,7 @@ class Main(QWidget):
             self.set_status(f"语音译文已更新  ·  分段结束后用时 {time.monotonic()-end:.1f} 秒")
 
     def record(self,started,tag,raw,translated):
+        self.log_dirty=True
         wall=self.session.epoch_wall+started-self.session.epoch
         stamp=time.strftime("%H:%M:%S",time.localtime(wall))
         self.records.append((wall,stamp,tag,raw,translated))
@@ -1120,6 +1240,7 @@ class Main(QWidget):
         self.clear_button.setEnabled(True)
 
     def clear_log(self):
+        self.log_dirty=False
         self.records.clear()
         self.log.clear()
         self.count.setText("0 条")
@@ -1133,11 +1254,17 @@ class Main(QWidget):
         try:
             text="\n\n".join(f"{stamp}  {kind}\n{orig}\n{val}" for _,stamp,kind,orig,val in sorted(self.records,key=lambda r:r[0]))
             Path(path).write_text(text,encoding="utf-8-sig")
+            self.log_dirty=False
             self.set_status("已导出双语记录",path)
+            return True
         except OSError as e:
             QMessageBox.warning(self,"无法导出",str(e))
 
     def closeEvent(self,event):
+        if self.upgrade_dialog is not None:
+            self.upgrade_cancel.set()
+            event.ignore()
+            return
         self.serial+=1
         self.stop(False)
         if self.tray:
@@ -1229,6 +1356,13 @@ def run():
         return validate(app,sys.argv[2])
     window=Main()
     window.show()
+    if len(sys.argv)==4 and sys.argv[1] in ("--updated","--restored"):
+        def ready():
+            cleanup=upgrade.acknowledge(*sys.argv[1:])
+            if cleanup:
+                window.set_status(("已升级至 " if sys.argv[1]=="--updated" else "已恢复至 ")+f"LiveLens v{VERSION}")
+                QTimer.singleShot(4000,lambda:threading.Thread(target=cleanup,daemon=True).start())
+        QTimer.singleShot(150,ready)
     return app.exec()
 
 

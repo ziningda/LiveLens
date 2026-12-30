@@ -72,3 +72,9 @@ Get-Content -LiteralPath .\build\validation\report.json -Encoding UTF8
 ## 代码入口
 
 主面板、控制条和记录在 src/main.py。src/session.py 连接采集与处理队列。src/live_ocr.py 负责画面识别，src/headlines.py 区分主标题和其他文字，src/overlay.py 绘制字幕并处理拖动。src/live_audio.py 处理播放声音，src/VoiceBridge.cs 负责朗读和音频回环，src/engines.py 管理翻译和语音模型。src/quality.py 和 src/news_terms.py 处理中文翻译和栏目词表，OpenCC 提供简繁转换。发布包须包含译文对比.html、OpenCC 的运行库、词典及许可。
+
+## 一键升级
+
+`src/updates.py` 查询本项目的 GitHub 正式版。完整包命名保留 `LiveLens-版本-Windows-x64-Portable.zip`，使旧版能发现更新。补丁须命名为 `LiveLens-Update-旧版本-to-新版本-Windows.zip`，压缩包从 `LiveLens/` 开始，含新版 LiveLens.exe 和全部变化文件。只有升级不需要删除旧文件时才生成覆盖补丁。发布前把每个补丁应用到与之匹配的旧版副本，逐项核对结果与完整包一致，保留本地设置。
+
+`src/update_download.py` 选择匹配当前版本的附件并核验下载。程序只接受 GitHub 报告的 SHA-256、文件大小和官方地址。没有合适的小包时显示完整包大小，请用户确认。`src/update_files.py` 检查 ZIP 路径、文件范围和目录，再备份替换。`src/upgrade.py` 在应用同级临时目录运行更新助手，等待主进程退出，安装并核对重启信号，异常时尝试回滚。升级时请勿手动中断进程或删除备份。
