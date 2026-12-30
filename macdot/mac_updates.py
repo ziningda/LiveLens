@@ -218,7 +218,7 @@ def _unpack(archive, work, stop):
 
 def _verify(app, version):
     if not re.fullmatch("[A-Z0-9]{10}", TEAM_ID):
-        raise RuntimeError("本机试用版未配置正式签名，仅支持检查更新。")
+        raise RuntimeError("此版本未配置 Developer ID 签名，请从 Mac 版发布页手动下载。")
     info = app / "Contents/Info.plist"
     exe = app / EXE
     if (app.name != APP or app.resolve() != app or not app.is_dir()

@@ -14,6 +14,7 @@ from prepare_assets import MODELS
 from mac_updates import VERSION, BUNDLE as APP_ID
 
 datas = [(str(root/"licenses"), "licenses"),
+         (str(mac/"licenses"), "licenses/mac/voice"),
          (str(root/"第三方说明.md"), "."), (str(root/"译文对比.html"), "."),
          (str(mac/"NOTICE.md"), "."),
          (str(site/"opencc/clib/share/opencc"),"opencc/clib/share/opencc"),
@@ -42,7 +43,19 @@ a = Analysis([str(mac/"main.py")], pathex=[str(mac), str(root), str(root/"src")]
                  "ctranslate2", "av", "sentencepiece", "tokenizers", "certifi"],
              excludes=["tkinter","torch","tensorflow","transformers","winrt","pyaudiowpatch","mss"],
              noarchive=False)
-pyz = PYZ(a.pure)
+# Some relocatable Python builds embed the developer's installation path in
+# sysconfig's build-time variables. Keep the interpreter untouched. A separate
+# TOC also prevents PYZ from reusing Analysis's cached unsanitized bytecode.
+import sysconfig
+pure = list(a.pure)
+config_name = sysconfig._get_sysconfigdata_name()
+for index, (name, src, kind) in enumerate(pure):
+    if name == config_name:
+        data = Path(src).read_text(encoding="utf8")
+        clean = build / (name + ".py")
+        clean.write_text(data.replace(sys.base_prefix, "/usr/local"), encoding="utf8")
+        pure[index] = (name, str(clean), kind)
+pyz = PYZ(pure)
 exe = EXE(pyz,a.scripts,[],exclude_binaries=True,name="LiveLens",console=False,
           upx=False,strip=False,target_arch="arm64",codesign_identity=None)
 coll = COLLECT(exe,a.binaries,a.datas,name="LiveLens",upx=False,strip=False)
@@ -56,3 +69,5 @@ app = BUNDLE(coll, name="LiveLens.app", icon=str(build/"LiveLens.icns"), bundle_
                  "NSAudioCaptureUsageDescription":"翻译你选择的系统播放声音，不使用麦克风，不保存录音。",
                  "NSScreenCaptureUsageDescription":"仅在你开始翻译后识别所选画面或系统声音，不保存录屏。"
              })
+from check_bundle import check_bundle
+check_bundle(Path(app.name))

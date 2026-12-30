@@ -536,7 +536,7 @@ class Main(QWidget):
             updates.version_tuple(self.ocr_version)
         except (OSError,ValueError):
             self.ocr_version="0.0.0"
-        self.update_text=f"程序 v{VERSION}  ·  识别包 v{self.ocr_version}  ·  本机试用版，仅检查更新"
+        self.update_text=f"程序 v{VERSION}  ·  识别包 v{self.ocr_version}  ·  Mac 版，检查更新后手动下载"
         self.reader=Reader()
         self.serial=0
         self.session=None

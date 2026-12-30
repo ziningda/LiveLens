@@ -1,5 +1,7 @@
 # 映译 LiveLens Mac 版
 
+[Mac 使用说明](USAGE.md) · [Mac 独立下载](https://github.com/ziningda/LiveLens/releases/tag/mac-dot-v1.1.0)
+
 从 Windows 标签 `v1.1.0`（`59dc91fb173609c4f1a95ba2413c35bb422bb661`）独立移植。分支为 `feature/macos-dot`。本目录包含 Mac 的代码、构建和测试。仓库根目录的文档、`src` 和 Windows 构建方式保留原样。NLLB 仅限非商业使用，许可见 [NOTICE.md](NOTICE.md)。
 
 ## 在 Mac 上调试
@@ -30,7 +32,7 @@ open "$BUILD_ROOT/dist/LiveLens.app"
 - `main.SpeechSize` 是单独的非激活面板。点主面板「语音字号」、悬浮条「字号」或右键点语音字幕打开。滑块调节 50% 到 200%，缩放只作用于语音译文与双语原文，长句自动缩小以适配显示范围。位置复位和字号复位独立。偏好键为 `voice/sizePercent`。
 - `session.py` 继承原始会话的字幕翻译、停顿提前识别与顺序交接。共用原始 `engines.py`、`quality.py`、`news_terms.py`、`headlines.py`，保留小批量、缓存、数字金额修复、简繁转换及过期语音只入记录等策略。`voice.py` 通过 eSpeak NG 合成本机语言，AVAudioPlayer 在本进程播放，避免另开系统播放器。
 - `hotkeys.py` 注册 Control + Option + Command + S 停止、Control + Option + Command + T 切换原文。若冲突可用控制条或菜单栏。
-- `mac_updates.py` 每天按需读取 GitHub 正式版列表，拒绝其他平台渠道、预发布版、错误地址、大小或摘要不符、签名或身份不匹配的包。仅在用户确认后安装。暂存后做 APFS 原子交换，以新应用确认启动为成功依据，失败时交换回退。此试用版没有正式 Developer ID，检查功能可用，真实安装被禁用。
+- `mac_updates.py` 每天按需读取 GitHub 正式版列表，拒绝其他平台渠道、预发布版、错误地址、大小或摘要不符、签名或身份不匹配的包。仅在用户确认后安装。暂存后做 APFS 原子交换，以新应用确认启动为成功依据，失败时交换回退。v1.1.0 使用临时签名，未公证。此版本可检查更新，安装需手动下载替换。
 
 ## 离线回归
 
@@ -57,9 +59,17 @@ QT_QPA_PLATFORM=offscreen "$BUILD_ROOT/dist/LiveLens.app/Contents/MacOS/LiveLens
 
 Qt 报告窗口可见时，原生面板仍可能留在另一个桌面。检查同时核对 AppKit 的当前空间、遮挡状态和非激活面板标记。只开声音时，视频选区用于定位语音字幕，画面采集仍关闭。进入全屏不会自动扩大用户选择的识别区域。
 
-## 验收后
+## 同步和打包
 
-收到明确指令后先重查远端 `feature/macos-dot`，如已存在需核实提交和所有权。仅同步本分支，禁止强制推送。若将来单独获准正式发行，需固定开发团队 ID、签名、公证和复查第三方分发条件，再通过临时副本演练升级及回退。独立标签为 `mac-dot-vX.Y.Z`，整包为 `LiveLens-X.Y.Z-Mac-Dot-arm64.zip`，ZIP 根目录为 `LiveLens.app/`，保留框架符号链接。发布时须保留 Windows 的 latest 发现路径，避免把独立 Mac 发布设为仓库默认最新版本，并分别验证三个平台的下载入口与更新查询。
+仅快进同步 `feature/macos-dot`。提交前核对远端头、公开文件和本地测试，不强推。源码分支不包含安装包、模型权重、设置、密钥或测试数据。Windows 和 Mac-Pro 保持独立。
+
+构建完成后选择一个全新的仓库外目录运行下列命令。打包工具会审查本机路径、校验模型和语言包、保留框架相对链接、检查深度签名，按应用更新器规则解压回测并生成 ZIP 和 SHA-256 校验文件。此命令不会上传。
+
+```sh
+python -B macdot/package_release.py --app "$BUILD_ROOT/dist/LiveLens.app" --output "$BUILD_ROOT/release"
+```
+
+发布标签为 `mac-dot-vX.Y.Z`，整包为 `LiveLens-X.Y.Z-Mac-Dot-arm64.zip`，ZIP 根目录为 `LiveLens.app/`。面向用户的名称为 **Mac**。GitHub 发布时设置 `make_latest=false`，核对三个平台的下载入口及校验值。v1.1.0 采用临时签名，手动安装。启用一键安装前须固定开发团队 ID、完成 Developer ID 签名与公证，再使用临时副本演练升级及回退。
 
 ## 经用户确认的真机检查
 
