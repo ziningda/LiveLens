@@ -2,11 +2,17 @@
 
 在 Windows 上观看直播时，把画面中的文字和正在播放的声音翻译成你选择的语言。翻译在本机完成，保留原播放器和视频声音。
 
-**[下载 Windows x64 免安装版 v1.0.0](https://github.com/ziningda/LiveLens/releases/download/v1.0.0/LiveLens-1.0.0-Windows-x64-Portable.zip)**　·　[版本与校验值](https://github.com/ziningda/LiveLens/releases/tag/v1.0.0)　·　[使用说明](使用说明.md)
+**[下载 Windows 免安装版 v1.0.1](https://github.com/ziningda/LiveLens/releases/download/v1.0.1/LiveLens-1.0.1-Windows-x64-Portable.zip)**　·　[版本与校验值](https://github.com/ziningda/LiveLens/releases/tag/v1.0.1)　·　[使用说明](使用说明.md)
 
 完整包约 1.57 GB。解压后约 1.88 GB。建议使用 Windows 11 x64。内置翻译模型仅供非商业使用。
 
 ![模拟财经新闻上的三类字幕](界面示例.png)
+
+## v1.0.1 更新
+
+优化了 28 种外语译成中文时的新闻栏目名称、部分日期、金额和长句，支持本地简繁转换。主面板的「译文对比」可查看 256 组测试样本。语音字幕在停顿时提前识别，下一句识别与上一句翻译可以同时进行。没有停顿时，字幕仍会落后于讲话。
+
+**[v1.0.0 用户下载小更新包（11.1 MB）](https://github.com/ziningda/LiveLens/releases/download/v1.0.1/LiveLens-Update-1.0.0-to-1.0.1-Windows.zip)**　从托盘退出旧版，解压补丁，把里面 `LiveLens` 文件夹的全部内容复制到旧版 `LiveLens.exe` 旁。合并文件夹并替换同名文件，保留旧版模型、识别包和 `LiveLens.ini`。补丁不能单独运行。详见[更新记录](CHANGELOG.md)。
 
 ## 打开一场直播
 
@@ -35,7 +41,7 @@
 
 在「更多选项」中可以立即检查更新，也可以关闭自动检查。默认每天最多查询一次 GitHub 上的最新正式版，分别比较程序和识别包版本。出现更新时点击主面板上方的提示可打开下载页，程序不会自动安装。断网仍可使用翻译。
 
-完整包已经包含所有语言。需要单独修复画面识别时，下载[独立识别包](https://github.com/ziningda/LiveLens/releases/download/v1.0.0/LiveLens-OCR-1.0.0.zip)，退出映译，将解压得到的 `ocrpacks` 文件夹放到 `LiveLens.exe` 旁替换原目录。
+完整包已经包含所有语言。需要单独修复画面识别时，下载[独立识别包](https://github.com/ziningda/LiveLens/releases/download/v1.0.1/LiveLens-OCR-1.0.0.zip)，退出映译，将解压得到的 `ocrpacks` 文件夹放到 `LiveLens.exe` 旁替换原目录。
 
 ## 使用边界
 

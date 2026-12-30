@@ -62,7 +62,8 @@ def mono(data: bytes, channels: int) -> np.ndarray:
 class Phrases:
     """Bounded energy gate with pre-roll, an end pause and a hard latency cap."""
 
-    def __init__(self, rate: int, on_phrase: _PhraseCallback, max_seconds: float = 3.6):
+    def __init__(self, rate: int, on_phrase: _PhraseCallback, max_seconds: float = 3.6,
+                 prepare: _PhraseCallback | None = None):
         self.rate = rate
         self.on_phrase = on_phrase
         self.limit = max(25, int(max_seconds / _FRAME))
@@ -70,6 +71,8 @@ class Phrases:
         self.frames: list[np.ndarray] = []
         self.voiced = self.quiet = 0
         self.end = 0.0
+        self.prepare = prepare
+        self.prepared = False
 
     def feed(self, frame: np.ndarray, ended: float) -> float:
         """Accept 20 ms of mono float32 and its monotonic end time. Return level in [0, 1]."""
@@ -92,20 +95,33 @@ class Phrases:
         if (self.quiet >= 19 or len(self.frames) >= self.limit
                 or (len(self.frames) >= self.limit * 0.78 and self.quiet >= 5)):
             self.finish()
+        elif self.quiet == 10:
+            self.prepare_pause()
         return level
+
+    def prepare_pause(self):
+        # A final clip retains six silent frames. At 200 ms the samples for
+        # a genuine pause are already available, but a pause is not final yet.
+        if self.prepare is not None and not self.prepared and self.voiced >= 10:
+            self.prepared=True
+            self._submit(self.prepare)
+
+    def _submit(self, callback):
+        trim = max(0, self.quiet - 6)
+        frames = self.frames[:len(self.frames) - trim]
+        raw = np.concatenate(frames)
+        ended = self.end - trim * _FRAME
+        samples = soxr.resample(raw, self.rate, _RATE)
+        np.clip(samples, -1.0, 1.0, out=samples)
+        callback(samples, ended - len(raw) / self.rate, ended)
 
     def finish(self) -> None:
         """Flush a pending phrase when WASAPI goes idle without sending silence."""
         if self.voiced >= 5:
             # Keep up to 120 ms of trailing silence. Time the phrase at the
             # captured samples, independently of downstream inference delays.
-            trim = max(0, self.quiet - 6)
-            frames = self.frames[:len(self.frames) - trim]
-            raw = np.concatenate(frames)
-            ended = self.end - trim * _FRAME
-            samples = soxr.resample(raw, self.rate, _RATE)
-            np.clip(samples, -1.0, 1.0, out=samples)
-            self.on_phrase(samples, ended - len(raw) / self.rate, ended)
+            self._submit(self.on_phrase)
+        self.prepared=False
         self.frames.clear()
         self.history.clear()
         self.voiced = self.quiet = 0
@@ -118,6 +134,7 @@ def capture(
     on_level: Callable[[float], None],
     on_status: Callable[[str], None],
     max_seconds: float = 3.6,
+    prepare: _PhraseCallback | None = None,
 ) -> None:
     """Run on a worker. None selects the current default playback device."""
     if stop.is_set():
@@ -148,7 +165,7 @@ def capture(
         if not _is_playback(info):
             raise RuntimeError("未找到所选播放设备。请检查 Windows 声音输出设置并重新选择。")
         channels, rate = int(info["maxInputChannels"]), int(info["defaultSampleRate"])
-        phrases = Phrases(rate, on_phrase, max_seconds)
+        phrases = Phrases(rate, on_phrase, max_seconds, prepare)
         stream = host.open(
             format=pa.paFloat32, channels=channels, rate=rate, input=True,
             input_device_index=info["index"], frames_per_buffer=round(rate * _FRAME),
@@ -168,6 +185,8 @@ def capture(
                         phrases.finish()
                         on_level(0.0)
                         last = 0.0
+                    elif last and monotonic() - last >= 0.18:
+                        phrases.prepare_pause()
                     continue
                 if stop.is_set():
                     break

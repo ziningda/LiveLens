@@ -66,6 +66,10 @@ class Session:
         self.stop = threading.Event()
         self.frames = queue.Queue(1)
         self.clips = queue.Queue(2)
+        self.transcripts = queue.Queue(1)
+        self.recognizing = threading.Event()
+        self.next_prepare = 0.0
+        self.latest_end = 0.0
         self.threads = []
         self.bridge = None
         self.epoch = time.monotonic()
@@ -104,6 +108,7 @@ class Session:
             self._launch(self._frames)
             self._launch(self._screen)
         if self.opt.audio:
+            self._launch(self._translate_speech)
             self._launch(self._phrases)
             self._launch(self._audio)
 
@@ -129,23 +134,37 @@ class Session:
             if not self.stop.is_set():
                 self.send("frame", (start, labels))
 
+    def _on_phrase(self, samples, start, end):
+        self.latest_end = end
+        if offer(self.clips, (start, end, samples, False)):
+            self.send("audio_status", "语音处理落后，已跳到较新的片段")
+
+    def _prepare_pause(self, samples, start, end):
+        # Only idle recognition capacity can be used for an unconfirmed pause.
+        # This path must never evict an actual utterance.
+        if (self.recognizing.is_set() or not self.clips.empty() or
+                not self.transcripts.empty() or time.monotonic()<self.next_prepare):
+            return
+        try:
+            self.clips.put_nowait((start, end, samples, True))
+        except queue.Full:
+            pass
+
     def _audio(self):
         import live_audio
-        def on_phrase(samples, start, end):
-            if offer(self.clips, (start, end, samples)):
-                self.send("audio_status", "语音处理落后，已跳到较新的片段")
         def level(value):
             self.send("level", value)
         if self.opt.voice:
             try:
-                self._voice_capture(live_audio, on_phrase, level)
+                self._voice_capture(live_audio, self._on_phrase, level)
                 return
             except (OSError, RuntimeError, subprocess.SubprocessError) as err:
                 if self.stop.is_set():
                     return
                 self.send("audio_status", f"朗读不可用，继续显示语音字幕。{err}")
-        live_audio.capture(self.stop, self.opt.device, on_phrase, level,
-                           lambda s: self.send("audio_status", s), self.opt.chunk)
+        live_audio.capture(self.stop, self.opt.device, self._on_phrase, level,
+                           lambda s: self.send("audio_status", s), self.opt.chunk,
+                           self._prepare_pause)
 
     def _voice_capture(self, sound, on_phrase, level):
         import numpy as np
@@ -165,7 +184,7 @@ class Session:
                     break
         threading.Thread(target=stop_child, daemon=True).start()
         self.send("audio_status", "正在翻译系统声音，排除本程序的朗读")
-        phrases = sound.Phrases(16000, on_phrase, self.opt.chunk)
+        phrases = sound.Phrases(16000, on_phrase, self.opt.chunk, self._prepare_pause)
         i = 0
         try:
             while not self.stop.is_set():
@@ -188,16 +207,67 @@ class Session:
             p.wait(timeout=2)
 
     def _phrases(self):
+        import numpy as np
+        candidate = None
         while not self.stop.is_set():
             try:
-                start, end, data = self.clips.get(timeout=.2)
+                start, end, data, tentative = self.clips.get(timeout=.2)
             except queue.Empty:
+                if candidate and time.monotonic()-candidate[0] > self.opt.chunk+1:
+                    candidate = None
                 continue
-            text, lang = self.speech.transcribe(data, self.opt.source)
+            if self.stop.is_set():
+                break
+            self.recognizing.set()
+            try:
+                if tentative:
+                    if self.clips.empty():
+                        try:
+                            draft = self.speech.transcribe(data,self.opt.source)
+                            candidate = (end,data,draft)
+                        except Exception:
+                            # An early attempt is optional. Retry the confirmed
+                            # audio through the ordinary worker and error path.
+                            self.next_prepare=time.monotonic()+10
+                            candidate=None
+                    continue
+                if candidate and abs(end-candidate[0])<.25 and np.array_equal(data,candidate[1]):
+                    text,lang=candidate[2]
+                else:
+                    if candidate:
+                        # A mid-sentence pause. The complete audio always wins.
+                        self.next_prepare=time.monotonic()+self.opt.chunk
+                    text,lang=self.speech.transcribe(data,self.opt.source)
+                candidate=None
+            finally:
+                self.recognizing.clear()
             if not text or self.stop.is_set():
                 continue
+            # A new phrase can be recognised while the previous translation
+            # finishes. Backpressure keeps the order without an unbounded queue.
+            while not self.stop.is_set():
+                try:
+                    self.transcripts.put((start,end,text,lang),timeout=.1)
+                    break
+                except queue.Full:
+                    pass
+
+    def _translate_speech(self):
+        while not self.stop.is_set():
+            try:
+                start,end,text,lang=self.transcripts.get(timeout=.2)
+            except queue.Empty:
+                continue
+            if self.stop.is_set():
+                break
             out = self.translator.translate([text], lang, self.opt.target)[0]
             if not self.stop.is_set():
+                # A late translation is still useful in the transcript. Avoid
+                # showing or reading it over a newer, already recognised phrase.
+                if (not self.transcripts.empty() and self.latest_end>end and
+                        time.monotonic()-end > max(2.5, self.opt.chunk)):
+                    self.send("speech_history",(start,end,text,out))
+                    continue
                 self.send("spoken", (start, end, text, out))
                 child = self.bridge
                 if child and child.poll() is None:

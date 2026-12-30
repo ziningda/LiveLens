@@ -1,3 +1,28 @@
+# 映译 LiveLens v1.0.1 · Windows 免安装版
+
+## 选择下载
+
+- **已在使用 v1.0.0**　[下载 Windows 小更新包（11.1 MB）](https://github.com/ziningda/LiveLens/releases/download/v1.0.1/LiveLens-Update-1.0.0-to-1.0.1-Windows.zip)。先导出需要保留的翻译记录，再从托盘退出映译。解压更新包，打开里面的 `LiveLens` 文件夹，将其中的全部内容复制到旧版 `LiveLens.exe` 所在目录，合并文件夹并替换同名文件。请保留原来的 `models`、`_internal`、`ocrpacks` 和 `LiveLens.ini`。补丁无法单独运行。
+- **首次使用或旧版文件不完整**　[下载 Windows 免安装版（约 1.57 GB）](https://github.com/ziningda/LiveLens/releases/download/v1.0.1/LiveLens-1.0.1-Windows-x64-Portable.zip)。完整解压后双击 `LiveLens.exe`，无需登录或配置 API 密钥。建议使用 Windows 11 的 64 位系统。
+- **识别包仍为 v1.0.0**　两种方式都不需要另下语言包。[独立识别包（约 41 MB）](https://github.com/ziningda/LiveLens/releases/download/v1.0.1/LiveLens-OCR-1.0.0.zip) 仅供修复。
+
+## 这次更新了什么
+
+- 完善 28 种外语译成中文时的新闻栏目名称，改进部分时间、金额、航班和条件句的译法。加入本地简繁转换。
+- 语音识别空闲时利用停顿提前识别。确认分段且音频一致后才采用结果。翻译上一句时可以识别下一句，保留原有 Base 语音模型及默认分段时长。
+- 缩短短句在画面上的停留时间。若某句严重积压且下一句已识别好，过时译文只保留在翻译记录中。
+- 主面板新增「译文对比」，可离线查看 256 组新旧译文及耗时。翻译仍在本机完成，没有接入付费在线服务。
+
+## 实测和限制
+
+在同一台电脑上，用一段含两个短句的合成英文新闻按原速回放，每版各 4 次。两版断句、原文和译文一致，从保留的音频片段结束到程序发出字幕的平均等待时间由 1.38 秒降至 1.02 秒。该结果不含播放设备和界面绘制延迟。另用 24 句英文独立测试，单句翻译平均从 0.527 秒变为 0.516 秒，每批 8 句平均从 1.489 秒变为 1.563 秒。
+
+连续快读、嘈杂背景或复杂长句仍可能导致延迟和漏译。以上结果仅代表测试样本。内置翻译模型仅限非商业使用。程序未进行代码签名，可使用附件中的同名 `.sha256` 核对下载文件。
+
+[使用说明](https://github.com/ziningda/LiveLens/blob/v1.0.1/使用说明.md) · [第三方许可](https://github.com/ziningda/LiveLens/blob/v1.0.1/第三方说明.md) · [反馈问题和建议](https://github.com/ziningda/LiveLens/issues/new/choose) · [返回 v1.0.0](https://github.com/ziningda/LiveLens/releases/tag/v1.0.0)
+
+---
+
 # 映译 LiveLens v1.0.0
 
 首次公开发布，适用于 Windows x64，推荐 Windows 11。

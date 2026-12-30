@@ -17,6 +17,7 @@ idna==3.22
 mss==10.2.0
 numpy==2.2.6
 onnxruntime==1.32.0
+OpenCC==1.4.2
 packaging==26.4
 pefile==2024.8.26
 pillow==13.0.0

@@ -24,7 +24,8 @@ for name in ("faster-whisper", "ctranslate2", "tokenizers", "huggingface-hub"):
 # Windows wheels load DLLs beside their Python package at runtime.
 # PyInstaller's av/numpy hooks take care of av.libs and numpy.libs.
 binaries = collect_dynamic_libs("ctranslate2")
-for name in ("soxr.libs", "sentencepiece.libs", "tesserocr.libs"):
+datas += [(str(site/"opencc"/"clib"/"share"/"opencc"),"opencc/clib/share/opencc")]
+for name in ("soxr.libs", "sentencepiece.libs", "tesserocr.libs", "opencc.libs"):
     directory = site / name
     if directory.is_dir():
         datas.append((str(directory), name))
@@ -32,7 +33,7 @@ for name in ("soxr.libs", "sentencepiece.libs", "tesserocr.libs"):
 if (src / "espeak-ng.dll").is_file():
     datas += [(str(src/"espeak-ng.dll"),"."),(str(src/"espeak-ng-data"),"espeak-ng-data")]
 hidden = [
-    "tesserocr", "tesserocr.tesserocr",
+    "tesserocr", "tesserocr.tesserocr", "opencc", "opencc.clib.opencc_clib",
     "PySide6.QtCore", "PySide6.QtGui", "PySide6.QtWidgets",
     "live_audio", "live_ocr", "engines", "mss.windows", "wave",
     "pyaudiowpatch", "_portaudiowpatch", "soxr", "sentencepiece",

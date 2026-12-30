@@ -53,8 +53,8 @@ class StreamChecks(unittest.TestCase):
         @contextmanager
         def synthetic(rect):
             yield lambda:image
-        def sound(stop,device,phrase,level,status,chunk):
-            seg=live_audio.Phrases(16000,phrase,chunk)
+        def sound(stop,device,phrase,level,status,chunk,prepare=None):
+            seg=live_audio.Phrases(16000,phrase,chunk,prepare)
             stamp=time.monotonic()
             for i in range(0,len(data)-319,320):
                 level(seg.feed(data[i:i+320],stamp+i/16000))

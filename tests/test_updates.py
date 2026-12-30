@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
 import updates
 
-def release(app="1.0.0", ocr="1.0.0"):
+def release(app=updates.VERSION, ocr="1.0.0"):
     return {"tag_name":"v"+app,"assets":[
         {"name":f"LiveLens-{app}-Windows-x64-Portable.zip","state":"uploaded"},
         {"name":f"LiveLens-OCR-{ocr}.zip","state":"uploaded"}]}
@@ -14,6 +14,11 @@ def release(app="1.0.0", ocr="1.0.0"):
 class Updates(unittest.TestCase):
     def test_current(self):
         self.assertEqual(updates.compare(release(),"1.0.0"),[])
+    def test_previous_release_detects_windows_upgrade_only(self):
+        data = release(updates.VERSION, "1.0.0")
+        with patch.object(updates, "VERSION", "1.0.0"):
+            self.assertEqual(updates.compare(data,"1.0.0"), ["程序 v"+data["tag_name"][1:]])
+
     def test_pack_only(self):
         self.assertEqual(updates.compare(release(ocr="1.10.0"),"1.9.1"),["识别包 v1.10.0"])
     def test_stable(self):

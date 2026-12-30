@@ -1,0 +1,1882 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>映译 LiveLens · 新闻译文对比</title>
+<style>
+:root{--ink:#122541;--muted:#516681;--rule:#dde5ef;--blue:#1d50ca;--sea:#056755;--paper:#f6f8fc}
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+h1,h2,h3,h4,p{margin:0}main{max-width:1040px;margin:auto;padding:0 30px}
+header{display:flex;align-items:center;justify-content:space-between;padding:26px 0 21px;border-bottom:1px solid var(--rule)}
+.brand,.cardhead,h3,.tools,.toggle,.sectionhead{display:flex;align-items:center;gap:12px}
+.brand{font-size:18px;letter-spacing:.2px}.brand svg{width:34px;height:34px}.brand small{font-size:14px;color:var(--muted);font-weight:500}
+a{color:var(--blue);font-weight:600;text-decoration:none;font-size:14px}a:hover{text-decoration:underline}
+.intro{padding:36px 0 24px}h1{font-size:clamp(29px,4vw,41px);line-height:1.25;letter-spacing:-.8px}
+.intro p,#speed>p{color:var(--muted);margin-top:12px}.intro p{max-width:840px}
+.tools{flex-wrap:wrap;justify-content:space-between;gap:16px;padding:16px 19px;border:1px solid var(--rule);border-radius:16px;background:white}
+select,.toggle,button{font-family:inherit;font-size:15px;cursor:pointer}select{background:#f6f9ff;border:1px solid #cbd9ec;border-radius:9px;min-height:44px;padding:0 12px;color:var(--ink);min-width:235px;font-weight:600;max-width:100%}
+.toggle{gap:8px;margin-right:auto;min-height:38px}input{height:18px;width:18px;accent-color:var(--blue);margin:0}
+button{border:0;padding:6px 0;background:none;color:var(--blue);font-weight:600}
+:focus-visible{outline:3px solid #779aff;outline-offset:4px}
+.sectionhead,.cardhead{justify-content:space-between}.sectionhead{margin:25px 2px 14px;flex-wrap:wrap;gap:5px 14px}
+#count{font-weight:600;font-size:15px}.caption,.lang,.state,h4,.detail,footer{font-size:13px;color:var(--muted)}
+mark{color:inherit;background:#c1efe5;border-radius:3px}.caption mark{padding:1px 5px}
+#cards{display:flex;flex-direction:column;gap:17px}article,#speed{border:1px solid var(--rule);background:white;border-radius:17px;padding:24px 26px;box-shadow:0 4px 12px #1a355704}
+article[hidden]{display:none}h3{font-size:16px;line-height:1.5;gap:10px}.lang{font-weight:400;border-left:1px solid var(--rule);padding-left:10px}
+.state{border-radius:6px;background:#eff3f8;font-weight:500;padding:3px 10px}
+article[data-diff="1"] .state{color:var(--blue);background:#edf3ff}
+.source{font:500 19px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;margin:13px 0 18px;overflow-wrap:anywhere}
+.source[dir=auto]:lang(ar),.source:lang(fa){font-size:23px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>div{border-radius:11px;padding:16px 18px;overflow-wrap:anywhere;min-width:0}
+.old{background:#f3f6fa}.new{background:#edfaf7}.new h4{color:var(--sea)}h4{display:flex;align-items:center;gap:6px;font-weight:600}
+h4:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}h4 span{font-weight:400}.pair p{margin-top:6px;font-size:17px;line-height:1.75;white-space:pre-wrap}
+.focus{font-size:14px;margin:15px 0 0;color:var(--muted)}.focus b{margin-right:6px;color:#294873}
+#empty{padding:28px;text-align:center;background:white;border-radius:14px;color:var(--muted)}#speed{margin:30px 0 22px}
+h2{font-size:23px}#speed>p{font-size:15px}#speed .detail{font-size:14px}table{border-collapse:collapse;width:100%;font-size:15px;margin:20px 0 15px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 14px;text-align:right;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}tbody th{font-weight:500}thead th{background:#f3f6fa}th:last-child,td:last-child{color:var(--sea);background:#edfaf7}
+footer{padding:0 2px 40px}footer a{float:right}
+@media(max-width:650px){main{padding:0 14px}.brand small{display:none}header{padding:17px 0}.intro{padding:26px 0 19px}.intro p{font-size:15px}.tools{padding:12px;gap:7px}select{width:100%;min-width:0}article,#speed{padding:17px}.pair{grid-template-columns:1fr;gap:8px}.pair>div{padding:12px 13px}.pair p{font-size:16px}.source{font-size:17px;margin:10px 0 13px}.focus{font-size:13px}.sectionhead{margin-top:18px}.caption{font-size:12px}th,td{padding:10px 4px;font-size:13px}.cardhead h3{font-size:15px}.state{flex-shrink:0}.brand{gap:8px}footer a{float:none;display:block;margin-bottom:9px}}
+@media print{article,#speed{break-inside:avoid;box-shadow:none}.tools,a{display:none}body{background:white}main{padding:0}}
+</style></head><body><main id="top">
+<header><div class="brand">
+<svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#255bdc"/><path fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 13V9h5m10 0h5v4M8 23v4h5m10 0h5v-4M12 17v3m4-6v9m4-10v8m4-5v3"/></svg>
+<strong>映译 LiveLens</strong><small>Windows · v1.0.1</small></div>
+<a href="#speed">查看实测耗时 ↓</a></header>
+<div class="intro"><h1>新闻译文对比</h1>
+<p>用 28 种语言的虚构新闻，对照 v1.0.0 和 v1.0.1的简体中文译文。先看几条精选样本，再按语言检查遗漏、误译与用词差异。</p></div>
+<div class="tools"><select id="group" aria-label="选择样本或原文语言"><option value="pick">精选样本（10）</option><option value="all">全部样本（256）</option><optgroup label="英语补充样本"><option value="blind1">英语调试用例（24）</option><option value="blind2">英语独立测试（24）</option></optgroup><optgroup label="按原文语言"><option value="en">英语（19）</option><option value="ja">日语（7）</option><option value="ko">韩语（7）</option><option value="fr">法语（7）</option><option value="es">西班牙语（7）</option><option value="de">德语（7）</option><option value="it">意大利语（7）</option><option value="pt">葡萄牙语（7）</option><option value="ru">俄语（7）</option><option value="ar">阿拉伯语（7）</option><option value="hi">印地语（7）</option><option value="th">泰语（7）</option><option value="vi">越南语（7）</option><option value="id">印度尼西亚语（7）</option><option value="ms">马来语（7）</option><option value="nl">荷兰语（7）</option><option value="pl">波兰语（7）</option><option value="tr">土耳其语（7）</option><option value="uk">乌克兰语（7）</option><option value="el">希腊语（7）</option><option value="he">希伯来语（7）</option><option value="fa">波斯语（7）</option><option value="bn">孟加拉语（7）</option><option value="sv">瑞典语（7）</option><option value="da">丹麦语（7）</option><option value="cs">捷克语（7）</option><option value="ro">罗马尼亚语（7）</option><option value="fi">芬兰语（7）</option></optgroup></select>
+<label class="toggle"><input type="checkbox" id="diff">只看有变化的译文</label>
+<button type="button" id="reset">重置筛选</button></div>
+<div class="sectionhead"><p id="count" role="status" aria-live="polite"></p>
+<p class="caption"><mark>绿色底纹</mark> 标出新增或改写的字词。文字变化不代表翻译更准确。</p></div>
+<noscript>当前显示所有样本。启用浏览器脚本后即可筛选。</noscript>
+<div id="cards"><article data-group="en" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Oil prices rose today.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天的石油价格上升。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天的石油价格上升。</p></div>
+</div></article>
+<article data-group="en" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Police have not confirmed the report.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方尚未确认报告。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方尚未确认报告。</p></div>
+</div></article>
+<article data-group="en" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">At least 12 flights were cancelled.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="en" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">The meeting was postponed from Monday to Friday.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议被推迟从周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一<mark>推迟</mark>到周五。</p></div>
+</div></article>
+<article data-group="en" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">If the heavy rain continues, schools may close tomorrow.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下雨，学校可能明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校可能明天<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="en" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Breaking news: A powerful earthquake has struck the northern coast.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>快速报道：北海岸发生了强大的地震。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark>：<mark>强震袭击了</mark>北海岸。</p></div>
+</div></article>
+<article data-group="en" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Police say no one was injured in the fire.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方说，火灾中没有人受伤。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方说，火灾中没有人受伤。</p></div>
+</div></article>
+<article data-group="en" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Officials have not yet confirmed whether the bridge is safe to reopen.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>官员尚未确认桥梁是否安全重新开放。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>官员尚未确认桥梁是否安全重新开放。</p></div>
+</div></article>
+<article data-group="en" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">The new rules will come into force on 1 July next year.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>新规将于明年7月1日生效。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>新规将于明年7月1日生效。</p></div>
+</div></article>
+<article data-group="en" data-diff="1" data-pick="2">
+<div class="cardhead"><h3>相对时间<span class="lang">英语</span></h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">The talks ended on Friday, two days earlier than expected.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>谈判于星期五结束，</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>谈判于<mark>周</mark>五结束，<mark>比预期提前两天。</mark></p></div>
+</div><p class="focus"><b>核对重点</b> 除了周五结束谈判，还应交代比预期提前两天。</p></article>
+<article data-group="en" data-diff="1" data-pick="3">
+<div class="cardhead"><h3>末班车<span class="lang">英语</span></h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">The last train leaves at 11:45 pm local time.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>最后的火车上班时间是当地时间11:45.</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>末班列</mark>车<mark>出发</mark>时间是当地时间<mark>23</mark>:45<mark>。</mark></p></div>
+</div><p class="focus"><b>核对重点</b> 当地时间晚上 11 点 45 分是末班车的发车时间。</p></article>
+<article data-group="en" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">The central bank cut interest rates by 0.25 percentage points to 4.5%.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>央行将利率降低0.25个百分点至4.5%.</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>央行将利率降低0.25个百分点至4.5%<mark>。</mark></p></div>
+</div></article>
+<article data-group="en" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Exports rose by 12% in March, while imports fell by 3%.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>3月出口增长12%,进口下降3%.</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>3月出口增长12%<mark>，</mark>进口下降3%<mark>。</mark></p></div>
+</div></article>
+<article data-group="en" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Prime Minister Lina Park met the mayor of New York in London.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>总理丽娜·帕克在伦敦见到纽约市长。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>总理丽娜·帕克在伦敦见到纽约市长。</p></div>
+</div></article>
+<article data-group="en" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">More than 15,000 people have been forced to leave their homes.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>超过15,000人被迫离开家园。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>超过15,000人被迫离开家园。</p></div>
+</div></article>
+<article data-group="en" data-diff="1" data-pick="7">
+<div class="cardhead"><h3>停火条件<span class="lang">英语</span></h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Unless both sides agree to a ceasefire, aid workers may not be able to reach the town.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>援助工作者可能无法到达这个城市，</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>除非双方都同意停火，</mark>援助工作者可能无法到达城<mark>镇。</mark></p></div>
+</div><p class="focus"><b>核对重点</b> 若双方未能同意停火，援助人员可能无法抵达小镇。</p></article>
+<article data-group="en" data-diff="0" data-pick="10">
+<div class="cardhead"><h3>过去的假设<span class="lang">英语</span></h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Had the warning arrived earlier, the match would have been cancelled.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果提前警告，比赛将会被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果提前警告，比赛将会被取消。</p></div>
+</div><p class="focus"><b>核对重点</b> 这是对过去的假设。“如果当时更早收到警告，比赛本来会取消”能体现这种语气。</p></article>
+<article data-group="en" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Breaking News</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>突发新闻</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>突发新闻</p></div>
+</div></article>
+<article data-group="en" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Weather Forecast</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>天气预报</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气预报</p></div>
+</div></article>
+<article data-group="ja" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>日语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ja">今日、原油価格が上昇しました。</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>现在，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>现在，石油价格上升了。</p></div>
+</div></article>
+<article data-group="ja" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>日语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ja">警察はその報道を確認していません。</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有确认报道。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有确认报道。</p></div>
+</div></article>
+<article data-group="ja" data-diff="1" data-pick="4">
+<div class="cardhead"><h3>航班取消<span class="lang">日语</span></h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ja">少なくとも12便が欠航しました。</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架飞机失航。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>现在，</mark>至少有12<mark>个</mark>航<mark>班被取消</mark>。</p></div>
+</div><p class="focus"><b>核对重点</b> 原文说至少 12 个航班取消。“失航”会改变事件性质。</p></article>
+<article data-group="ja" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>日语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ja">会議は月曜日から金曜日に延期されました。</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议从周一到周五被推迟。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一<mark>推迟</mark>到周五。</p></div>
+</div></article>
+<article data-group="ja" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>日语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ja">大雨が続けば、明日は学校が休校になる可能性があります。</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果雨继续下去，明天学校可能会休息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大</mark>雨<mark>持</mark>续，明天学校可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="ja" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>日语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ja">速報</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>快速报道</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="ja" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>日语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ja">天気予報</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预报天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天气</mark>预报</p></div>
+</div></article>
+<article data-group="ko" data-diff="1" data-pick="6">
+<div class="cardhead"><h3>油价变化<span class="lang">韩语</span></h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ko">오늘 유가가 상승했습니다.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天<mark>，石油</mark>价格上升了。</p></div>
+</div><p class="focus"><b>核对重点</b> 原文明确说的是油价上涨。</p></article>
+<article data-group="ko" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>韩语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ko">경찰은 그 보도를 확인하지 않았습니다.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实报道。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实报道。</p></div>
+</div></article>
+<article data-group="ko" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>韩语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ko">최소 12편의 항공편이 취소됐습니다.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12个航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12个航班被取消。</p></div>
+</div></article>
+<article data-group="ko" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>韩语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ko">회의는 월요일에서 금요일로 연기됐습니다.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议被推迟到星期一到星期五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议<mark>从星期一</mark>推迟到星期五。</p></div>
+</div></article>
+<article data-group="ko" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>韩语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ko">폭우가 계속되면 내일 학교가 휴교할 수 있습니다.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果雨继续下去，学校可能会休息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大</mark>雨<mark>持</mark>续，学校可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="ko" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>韩语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ko">속보</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>骗局</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="ko" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>韩语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ko">일기예보</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>报道</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天气预</mark>报</p></div>
+</div></article>
+<article data-group="fr" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>法语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="fr">Les prix du pétrole ont augmenté aujourd&#x27;hui.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升了。</p></div>
+</div></article>
+<article data-group="fr" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>法语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="fr">La police n&#x27;a pas confirmé l&#x27;information.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这份信息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这份信息。</p></div>
+</div></article>
+<article data-group="fr" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>法语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fr">Au moins 12 vols ont été annulés.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架飞行被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个航班</mark>被取消。</p></div>
+</div></article>
+<article data-group="fr" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>法语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fr">La réunion a été reportée de lundi à vendredi.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议被推迟从周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一<mark>推迟</mark>到周五。</p></div>
+</div></article>
+<article data-group="fr" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>法语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fr">Si les fortes pluies continuent, les écoles pourraient fermer demain.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下雨，学校可能明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校可能明天<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="fr" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>法语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fr">Alerte info</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警报信息</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="fr" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>法语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fr">Prévisions météo</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="es" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>西班牙语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="es">Los precios del petróleo subieron hoy.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天的石油价格上升。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天的石油价格上升。</p></div>
+</div></article>
+<article data-group="es" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>西班牙语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="es">La policía no ha confirmado la noticia.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方尚未证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方尚未证实这一消息。</p></div>
+</div></article>
+<article data-group="es" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>西班牙语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="es">Se cancelaron al menos 12 vuelos.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="es" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>西班牙语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="es">La reunión se aplazó del lunes al viernes.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议被推迟从周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一<mark>推迟</mark>到周五。</p></div>
+</div></article>
+<article data-group="es" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>西班牙语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="es">Si continúan las fuertes lluvias, las escuelas podrían cerrar mañana.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下雨，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="es" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>西班牙语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="es">Última hora</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>最后一个小时</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="es" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>西班牙语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="es">Pronóstico del tiempo</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测时间</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天气</mark>预<mark>报</mark></p></div>
+</div></article>
+<article data-group="de" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>德语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="de">Die Ölpreise sind heute gestiegen.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升了。</p></div>
+</div></article>
+<article data-group="de" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>德语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="de">Die Polizei hat den Bericht nicht bestätigt.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实报道。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实报道。</p></div>
+</div></article>
+<article data-group="de" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>德语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="de">Mindestens 12 Flüge wurden gestrichen.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="de" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>德语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="de">Das Treffen wurde von Montag auf Freitag verschoben.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议从周一推迟到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一推迟到周五。</p></div>
+</div></article>
+<article data-group="de" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>德语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="de">Wenn der starke Regen anhält, könnten die Schulen morgen schließen.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果大雨继续下去，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果大雨<mark>持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="de" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>德语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="de">Eilmeldung</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>紧急通知</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="de" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>德语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="de">Wettervorhersage</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="it" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>意大利语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="it">I prezzi del petrolio sono aumentati oggi.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天石油价格上升了。</p></div>
+</div></article>
+<article data-group="it" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>意大利语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="it">La polizia non ha confermato la notizia.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这一消息。</p></div>
+</div></article>
+<article data-group="it" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>意大利语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="it">Sono stati cancellati almeno 12 voli.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="it" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>意大利语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="it">La riunione è stata rinviata da lunedì a venerdì.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议已被推迟从周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议已从周一<mark>推迟</mark>到周五。</p></div>
+</div></article>
+<article data-group="it" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>意大利语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="it">Se le forti piogge continuano, le scuole potrebbero chiudere domani.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下降，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="it" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>意大利语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="it">Ultim&#x27;ora</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>最近，</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="it" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>意大利语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="it">Previsioni del tempo</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测时间</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天气</mark>预<mark>报</mark></p></div>
+</div></article>
+<article data-group="pt" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>葡萄牙语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="pt">Os preços do petróleo subiram hoje.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天石油价格上升了。</p></div>
+</div></article>
+<article data-group="pt" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>葡萄牙语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="pt">A polícia não confirmou a notícia.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这一消息。</p></div>
+</div></article>
+<article data-group="pt" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>葡萄牙语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="pt">Pelo menos 12 voos foram cancelados.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="pt" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>葡萄牙语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="pt">A reunião foi adiada de segunda-feira para sexta-feira.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议已被推迟从周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议已从周一<mark>推迟</mark>到周五。</p></div>
+</div></article>
+<article data-group="pt" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>葡萄牙语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="pt">Se as fortes chuvas continuarem, as escolas poderão fechar amanhã.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果暴雨继续下去，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果暴雨继续下去，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="pt" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>葡萄牙语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="pt">Última hora</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>最后一个小时</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="pt" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>葡萄牙语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="pt">Previsão do tempo</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测时间</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天气</mark>预<mark>报</mark></p></div>
+</div></article>
+<article data-group="ru" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>俄语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ru">Сегодня цены на нефть выросли.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升了。</p></div>
+</div></article>
+<article data-group="ru" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>俄语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ru">Полиция не подтвердила это сообщение.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这一消息。</p></div>
+</div></article>
+<article data-group="ru" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>俄语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ru">Было отменено не менее 12 рейсов.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12个航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12个航班被取消。</p></div>
+</div></article>
+<article data-group="ru" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>俄语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ru">Встречу перенесли с понедельника на пятницу.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议已从周一推迟到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议已从周一推迟到周五。</p></div>
+</div></article>
+<article data-group="ru" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>俄语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ru">Если сильный дождь продолжится, завтра школы могут закрыться.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下雨，明天学校可能会关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，明天学校可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="ru" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>俄语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ru">Срочные новости</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>紧迫消息</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="ru" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>俄语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ru">Прогноз погоды</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>天气预测</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气预<mark>报</mark></p></div>
+</div></article>
+<article data-group="ar" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>阿拉伯语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ar">ارتفعت أسعار النفط اليوم.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天的油价上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天的油价上升了。</p></div>
+</div></article>
+<article data-group="ar" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>阿拉伯语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ar">لم تؤكد الشرطة الخبر.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实。</p></div>
+</div></article>
+<article data-group="ar" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>阿拉伯语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ar">أُلغيت 12 رحلة جوية على الأقل.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="ar" data-diff="1" data-pick="5">
+<div class="cardhead"><h3>会议改期<span class="lang">阿拉伯语</span></h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ar">تم تأجيل الاجتماع من يوم الاثنين إلى يوم الجمعة.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议已推迟到周一。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议<mark>从周一</mark>推迟到周<mark>五</mark>。</p></div>
+</div><p class="focus"><b>核对重点</b> 原定周一开会，改到周五。两个日期的先后关系很重要。</p></article>
+<article data-group="ar" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>阿拉伯语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ar">إذا استمرت الأمطار الغزيرة، فقد تغلق المدارس غدًا.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果大雨继续下去，明天学校可能会关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果大雨<mark>持</mark>续，明天学校可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="ar" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>阿拉伯语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ar">عاجل</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>紧急。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="ar" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>阿拉伯语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ar">توقعات الطقس</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="hi" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>印地语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="hi">आज तेल की कीमतें बढ़ीं।</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升。</p></div>
+</div></article>
+<article data-group="hi" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>印地语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="hi">पुलिस ने इस खबर की पुष्टि नहीं की है।</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方尚未确认这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方尚未确认这一消息。</p></div>
+</div></article>
+<article data-group="hi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>印地语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="hi">कम से कम 12 उड़ानें रद्द कर दी गईं।</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="hi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>印地语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="hi">बैठक सोमवार से शुक्रवार तक के लिए टाल दी गई।</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议被推迟到周一至周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议<mark>从周一</mark>推迟到周五。</p></div>
+</div></article>
+<article data-group="hi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>印地语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="hi">अगर भारी बारिश जारी रही तो कल स्कूल बंद हो सकते हैं।</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下雨，学校可能会于明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="hi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>印地语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="hi">ब्रेकिंग न्यूज़</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>突破性新闻</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>突<mark>发</mark>新闻</p></div>
+</div></article>
+<article data-group="hi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>印地语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="hi">मौसम का पूर्वानुमान</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>气象预测</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天</mark>气预<mark>报</mark></p></div>
+</div></article>
+<article data-group="th" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>泰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="th">วันนี้ราคาน้ำมันปรับตัวสูงขึ้น</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，油价已经升高了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，油价已经升高了。</p></div>
+</div></article>
+<article data-group="th" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>泰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="th">ตำรวจยังไม่ได้ยืนยันข่าวนี้</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方尚未证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方尚未证实这一消息。</p></div>
+</div></article>
+<article data-group="th" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>泰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="th">เที่ยวบินอย่างน้อย 12 เที่ยวถูกยกเลิก</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少12次航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="th" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>泰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="th">การประชุมถูกเลื่อนจากวันจันทร์เป็นวันศุกร์</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议从周一推迟到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一推迟到周五。</p></div>
+</div></article>
+<article data-group="th" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>泰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="th">หากฝนยังคงตกหนัก โรงเรียนอาจปิดในวันพรุ่งนี้</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果雨继续下降，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大</mark>雨<mark>持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="th" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>泰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="th">ข่าวด่วน</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>紧急消息</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="th" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>泰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="th">พยากรณ์อากาศ</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="vi" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>越南语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="vi">Giá dầu đã tăng hôm nay.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天油价上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天油价上升了。</p></div>
+</div></article>
+<article data-group="vi" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>越南语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="vi">Cảnh sát chưa xác nhận thông tin này.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方尚未确认这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方尚未确认这一消息。</p></div>
+</div></article>
+<article data-group="vi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>越南语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="vi">Ít nhất 12 chuyến bay đã bị hủy.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="vi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>越南语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="vi">Cuộc họp đã được hoãn từ thứ Hai sang thứ Sáu.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议已被推迟到周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议已<mark>从周一</mark>推迟到周五。</p></div>
+</div></article>
+<article data-group="vi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>越南语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="vi">Nếu mưa lớn tiếp tục, các trường học có thể đóng cửa vào ngày mai.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果大雨继续下来，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果大雨<mark>持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="vi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>越南语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="vi">Tin nóng</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>热门新闻</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发</mark>新闻</p></div>
+</div></article>
+<article data-group="vi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>越南语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="vi">Dự báo thời tiết</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="id" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>印度尼西亚语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="id">Harga minyak naik hari ini.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天的油价上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天的油价上升了。</p></div>
+</div></article>
+<article data-group="id" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>印度尼西亚语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="id">Polisi belum mengonfirmasi berita itu.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方尚未确认这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方尚未确认这一消息。</p></div>
+</div></article>
+<article data-group="id" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>印度尼西亚语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="id">Setidaknya 12 penerbangan dibatalkan.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="id" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>印度尼西亚语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="id">Rapat ditunda dari hari Senin ke hari Jumat.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议被推迟到周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议<mark>从周一</mark>推迟到周五。</p></div>
+</div></article>
+<article data-group="id" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>印度尼西亚语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="id">Jika hujan deras terus berlanjut, sekolah mungkin akan ditutup besok.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果雨继续下来，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大</mark>雨<mark>持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="id" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>印度尼西亚语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="id">Berita kilat</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>闪电新闻</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发</mark>新闻</p></div>
+</div></article>
+<article data-group="id" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>印度尼西亚语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="id">Prakiraan cuaca</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="ms" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>马来语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ms">Harga minyak meningkat hari ini.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天油价上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天油价上升了。</p></div>
+</div></article>
+<article data-group="ms" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>马来语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ms">Polis belum mengesahkan berita itu.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方尚未确认这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方尚未确认这一消息。</p></div>
+</div></article>
+<article data-group="ms" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>马来语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ms">Sekurang-kurangnya 12 penerbangan telah dibatalkan.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="ms" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>马来语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ms">Mesyuarat ditangguhkan dari hari Isnin ke hari Jumaat.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议被推迟从周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一<mark>推迟</mark>到周五。</p></div>
+</div></article>
+<article data-group="ms" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>马来语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ms">Jika hujan lebat berterusan, sekolah mungkin ditutup esok.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下雨，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="ms" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>马来语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ms">Berita tergempar</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>报道是非常重要的</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="ms" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>马来语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ms">Ramalan cuaca</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="nl" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>荷兰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="nl">De olieprijzen zijn vandaag gestegen.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升了。</p></div>
+</div></article>
+<article data-group="nl" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>荷兰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="nl">De politie heeft het bericht niet bevestigd.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实消息。</p></div>
+</div></article>
+<article data-group="nl" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>荷兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="nl">Minstens 12 vluchten zijn geannuleerd.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12次航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="nl" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>荷兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="nl">De vergadering is uitgesteld van maandag naar vrijdag.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议已被推迟从周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议已从周一<mark>推迟</mark>到周五。</p></div>
+</div></article>
+<article data-group="nl" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>荷兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="nl">Als de zware regen aanhoudt, gaan de scholen morgen mogelijk dicht.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下雨，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="nl" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>荷兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="nl">Breeknieuws</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>突破性新闻</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>突<mark>发</mark>新闻</p></div>
+</div></article>
+<article data-group="nl" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>荷兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="nl">Weersverwachting</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>气候预期</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天</mark>气预<mark>报</mark></p></div>
+</div></article>
+<article data-group="pl" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>波兰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="pl">Ceny ropy dzisiaj wzrosły.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天石油价格上升了。</p></div>
+</div></article>
+<article data-group="pl" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>波兰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="pl">Policja nie potwierdziła tej informacji.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这一消息。</p></div>
+</div></article>
+<article data-group="pl" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>波兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="pl">Odwołano co najmniej 12 lotów.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="pl" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>波兰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="pl">Spotkanie przełożono z poniedziałku na piątek.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议已由周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议已由周一到周五。</p></div>
+</div></article>
+<article data-group="pl" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>波兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="pl">Jeśli ulewne deszcze nie ustaną, szkoły mogą zostać jutro zamknięte.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果雨不止，学校可能会关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果雨不止，学校可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="pl" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>波兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="pl">Pilne wiadomości</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>紧急消息</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="pl" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>波兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="pl">Prognoza pogody</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>气象预测</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天</mark>气预<mark>报</mark></p></div>
+</div></article>
+<article data-group="tr" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>土耳其语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="tr">Petrol fiyatları bugün yükseldi.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升了。</p></div>
+</div></article>
+<article data-group="tr" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>土耳其语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="tr">Polis haberi doğrulamadı.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这一消息。</p></div>
+</div></article>
+<article data-group="tr" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>土耳其语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="tr">En az 12 uçuş iptal edildi.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12次航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="tr" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>土耳其语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="tr">Toplantı pazartesi gününden cuma gününe ertelendi.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议从周一推迟到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一推迟到周五。</p></div>
+</div></article>
+<article data-group="tr" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>土耳其语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="tr">Şiddetli yağmur devam ederse yarın okullar kapanabilir.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下雨，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="tr" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>土耳其语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="tr">Son dakika</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>最后一分钟</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="tr" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>土耳其语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="tr">Hava tahmini</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="uk" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>乌克兰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="uk">Сьогодні ціни на нафту зросли.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升了。</p></div>
+</div></article>
+<article data-group="uk" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>乌克兰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="uk">Поліція не підтвердила цю інформацію.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这一消息。</p></div>
+</div></article>
+<article data-group="uk" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>乌克兰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="uk">Скасовано щонайменше 12 рейсів.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12个航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12个航班被取消。</p></div>
+</div></article>
+<article data-group="uk" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>乌克兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="uk">Зустріч перенесли з понеділка на п’ятницю.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议从周一到周五被推迟。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一<mark>推迟</mark>到周五。</p></div>
+</div></article>
+<article data-group="uk" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>乌克兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="uk">Якщо сильний дощ триватиме, завтра школи можуть закритися.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果大雨持续下去，明天学校可能关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果大雨持续下去，明天学校可能<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="uk" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>乌克兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="uk">Термінові новини</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>报道</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="uk" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>乌克兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="uk">Прогноз погоди</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="el" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>希腊语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="el">Οι τιμές του πετρελαίου αυξήθηκαν σήμερα.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升了。</p></div>
+</div></article>
+<article data-group="el" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>希腊语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="el">Η αστυνομία δεν επιβεβαίωσε την είδηση.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这一消息。</p></div>
+</div></article>
+<article data-group="el" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>希腊语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="el">Ακυρώθηκαν τουλάχιστον 12 πτήσεις.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12次航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="el" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>希腊语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="el">Η συνάντηση αναβλήθηκε από τη Δευτέρα για την Παρασκευή.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议已被推迟到周一至周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议已<mark>从周一</mark>推迟到周五。</p></div>
+</div></article>
+<article data-group="el" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>希腊语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="el">Αν συνεχιστούν οι έντονες βροχοπτώσεις, τα σχολεία μπορεί να κλείσουν αύριο.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下降，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="el" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>希腊语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="el">Έκτακτη είδηση</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>紧急消息</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="el" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>希腊语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="el">Πρόγνωση καιρού</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测时间</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天气</mark>预<mark>报</mark></p></div>
+</div></article>
+<article data-group="he" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>希伯来语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="he">מחירי הנפט עלו היום.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天油价上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天油价上升了。</p></div>
+</div></article>
+<article data-group="he" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>希伯来语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="he">המשטרה לא אישרה את הדיווח.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有确认报告。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有确认报告。</p></div>
+</div></article>
+<article data-group="he" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>希伯来语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="he">לפחות 12 טיסות בוטלו.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="he" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>希伯来语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="he">הפגישה נדחתה מיום שני ליום שישי.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议被推迟到周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议<mark>从周一</mark>推迟到周五。</p></div>
+</div></article>
+<article data-group="he" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>希伯来语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="he">אם הגשם הכבד יימשך, ייתכן שבתי הספר ייסגרו מחר.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下雨，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="he" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>希伯来语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="he">מבזק חדשות</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>报道的闪电</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="he" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>希伯来语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="he">תחזית מזג האוויר</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="fa" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>波斯语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="fa">قیمت نفت امروز افزایش یافت.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升。</p></div>
+</div></article>
+<article data-group="fa" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>波斯语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="fa">پلیس این خبر را تأیید نکرده است.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这一消息。</p></div>
+</div></article>
+<article data-group="fa" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>波斯语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fa">دست‌کم 12 پرواز لغو شد.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="fa" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>波斯语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fa">جلسه از روز دوشنبه به روز جمعه موکول شد.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议被推迟到周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议<mark>从周一</mark>推迟到周五。</p></div>
+</div></article>
+<article data-group="fa" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>波斯语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fa">اگر باران شدید ادامه یابد، ممکن است مدارس فردا تعطیل شوند.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下降，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="fa" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>波斯语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fa">خبر فوری</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>紧急消息</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="fa" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>波斯语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fa">پیش‌بینی هوا</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="bn" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>孟加拉语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="bn">আজ তেলের দাম বেড়েছে।</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升了。</p></div>
+</div></article>
+<article data-group="bn" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>孟加拉语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="bn">পুলিশ খবরটি নিশ্চিত করেনি।</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实。</p></div>
+</div></article>
+<article data-group="bn" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>孟加拉语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="bn">অন্তত 12টি ফ্লাইট বাতিল করা হয়েছে।</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="bn" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>孟加拉语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="bn">সভাটি সোমবার থেকে পিছিয়ে শুক্রবার করা হয়েছে।</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议已由周一推迟到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议已由周一推迟到周五。</p></div>
+</div></article>
+<article data-group="bn" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>孟加拉语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="bn">ভারী বৃষ্টি চলতে থাকলে আগামীকাল স্কুল বন্ধ থাকতে পারে।</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果有大雨，学校可能会关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果有大雨，学校可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="bn" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>孟加拉语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="bn">ব্রেকিং নিউজ</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>报道</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="bn" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>孟加拉语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="bn">আবহাওয়ার পূর্বাভাস</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="sv" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>瑞典语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="sv">Oljepriserna steg i dag.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升了。</p></div>
+</div></article>
+<article data-group="sv" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>瑞典语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="sv">Polisen har inte bekräftat uppgiften.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方尚未确认任务。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方尚未<mark>证实这些信息</mark>。</p></div>
+</div></article>
+<article data-group="sv" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>瑞典语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="sv">Minst 12 flygningar ställdes in.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="sv" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>瑞典语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="sv">Mötet sköts upp från måndag till fredag.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议从周一到周五延迟。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一<mark>延迟</mark>到周五。</p></div>
+</div></article>
+<article data-group="sv" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>瑞典语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="sv">Om det kraftiga regnet fortsätter kan skolorna stänga i morgon.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果强雨继续下去，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大</mark>雨<mark>持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="sv" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>瑞典语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="sv">Extra nyhet</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>额外的新闻</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发</mark>新闻</p></div>
+</div></article>
+<article data-group="sv" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>瑞典语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="sv">Väderprognos</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>气象预测</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天</mark>气预<mark>报</mark></p></div>
+</div></article>
+<article data-group="da" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>丹麦语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="da">Oliepriserne steg i dag.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天油价上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天油价上升了。</p></div>
+</div></article>
+<article data-group="da" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>丹麦语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="da">Politiet har ikke bekræftet nyheden.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这一消息。</p></div>
+</div></article>
+<article data-group="da" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>丹麦语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="da">Mindst 12 flyafgange blev aflyst.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12个航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12个航班被取消。</p></div>
+</div></article>
+<article data-group="da" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>丹麦语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="da">Mødet blev udskudt fra mandag til fredag.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议被推迟从周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一<mark>推迟</mark>到周五。</p></div>
+</div></article>
+<article data-group="da" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>丹麦语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="da">Hvis den kraftige regn fortsætter, kan skolerne lukke i morgen.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果强雨继续下去，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大</mark>雨<mark>持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="da" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>丹麦语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="da">Breaking news</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>突破性新闻</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>突<mark>发</mark>新闻</p></div>
+</div></article>
+<article data-group="da" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>丹麦语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="da">Vejrudsigt</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>气象预测</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天</mark>气预<mark>报</mark></p></div>
+</div></article>
+<article data-group="cs" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>捷克语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="cs">Ceny ropy dnes vzrostly.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升了。</p></div>
+</div></article>
+<article data-group="cs" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>捷克语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="cs">Policie tuto zprávu nepotvrdila.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这一消息。</p></div>
+</div></article>
+<article data-group="cs" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>捷克语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="cs">Bylo zrušeno nejméně 12 letů.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12年时间被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个航班</mark>被取消。</p></div>
+</div></article>
+<article data-group="cs" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>捷克语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="cs">Schůzka byla odložena z pondělí na pátek.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议已被推迟到周一到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议已<mark>从周一</mark>推迟到周五。</p></div>
+</div></article>
+<article data-group="cs" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>捷克语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="cs">Pokud bude silný déšť pokračovat, školy mohou být zítra uzavřeny.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下雨，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="cs" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>捷克语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="cs">Mimořádná zpráva</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>特别报告</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="cs" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>捷克语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="cs">Předpověď počasí</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="ro" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>罗马尼亚语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ro">Prețurile petrolului au crescut astăzi.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天石油价格上升了。</p></div>
+</div></article>
+<article data-group="ro" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>罗马尼亚语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ro">Poliția nu a confirmat știrea.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这一消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这一消息。</p></div>
+</div></article>
+<article data-group="ro" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>罗马尼亚语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ro">Cel puțin 12 zboruri au fost anulate.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12次航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="ro" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>罗马尼亚语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="ro">Ședința a fost amânată de luni pentru vineri.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议从周一推迟到周五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议从周一推迟到周五。</p></div>
+</div></article>
+<article data-group="ro" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>罗马尼亚语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ro">Dacă ploile abundente continuă, școlile s-ar putea închide mâine.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果大量的雨继续下来，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果大雨<mark>持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="ro" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>罗马尼亚语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ro">Știre de ultimă oră</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>现在的新闻</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发</mark>新闻</p></div>
+</div></article>
+<article data-group="ro" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>罗马尼亚语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="ro">Prognoza meteo</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测天气</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>天气<mark>预报</mark></p></div>
+</div></article>
+<article data-group="fi" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>芬兰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="fi">Öljyn hinta nousi tänään.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>今天，石油价格上升了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>今天，石油价格上升了。</p></div>
+</div></article>
+<article data-group="fi" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>芬兰语</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="fi">Poliisi ei ole vahvistanut uutista.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方没有证实这次消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方没有证实这次消息。</p></div>
+</div></article>
+<article data-group="fi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>芬兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fi">Vähintään 12 lentoa peruttiin.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少有12架航班被取消。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少有12<mark>个</mark>航班被取消。</p></div>
+</div></article>
+<article data-group="fi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>芬兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fi">Kokous siirrettiin maanantaista perjantaihin.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>会议被推迟到星期一至星期五。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>会议<mark>从星期一</mark>推迟到星期五。</p></div>
+</div></article>
+<article data-group="fi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>芬兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fi">Jos rankkasade jatkuu, koulut saatetaan sulkea huomenna.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果继续下雨，学校可能会明天关闭。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果<mark>大雨持</mark>续，学校<mark>明天</mark>可能会<mark>停课</mark>。</p></div>
+</div></article>
+<article data-group="fi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>芬兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fi">Uutishälytys</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>报警</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>突发新闻</mark></p></div>
+</div></article>
+<article data-group="fi" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>芬兰语</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="fi">Sääennuste</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预测情况</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>天气</mark>预<mark>报</mark></p></div>
+</div></article>
+<article data-group="blind1" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Flood warnings lifted across northern Wales</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>威尔士北部提起洪水警告</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>威尔士北部<mark>已解除</mark>洪水警告</p></div>
+</div></article>
+<article data-group="blind1" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Cabinet split over plans to cut rail fares</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>议员们因降低铁路费而分歧</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>部长</mark>们<mark>对</mark>降低铁路费<mark>的计划</mark>分歧</p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Talks resume after overnight walkout</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>经过一夜的休息，谈判恢复</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>经过一夜的休息，谈判恢复</p></div>
+</div></article>
+<article data-group="blind1" data-diff="1" data-pick="8">
+<div class="cardhead"><h3>罢工是否取消<span class="lang">英语调试用例</span></h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Ferry crews call off strike</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>渡轮船员宣布罢工</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>渡轮船员<mark>取消</mark>罢工</p></div>
+</div><p class="focus"><b>核对重点</b> 英语短语 call off 表示取消。要留意译文是否把事件方向说反。</p></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">&quot;We won&#x27;t reopen the bridge until it&#x27;s safe,&quot; the mayor told reporters.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>&quot;直到桥梁安全，我们不会重新开放&quot;,市长告诉记者。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>&quot;直到桥梁安全，我们不会重新开放&quot;,市长告诉记者。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">&quot;I thought we&#x27;d lost everything,&quot; said a shopkeeper whose home was flooded twice in a week.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>&quot;我以为我们已经失去了一切&quot;,一位商户说，</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>&quot;我以为我们已经失去了一切<mark>。</mark>&quot;一位商<mark>人</mark>说，<mark>一个星期里，他的家被洪水淹没了两次。</mark></p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">The prime minister has not ruled out an early election.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>总理并没有排除提前选举。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>总理并没有排除提前选举。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">None of the 36 people on board was seriously injured.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>机上36人中没有人受重伤。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>机上36人中没有人受重伤。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">It is still not clear whether either side will agree to a ceasefire.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>双方是否同意停火仍不清楚。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>双方是否同意停火仍不清楚。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">The new terminal can handle twice as many passengers as the old one.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>新的终端可以承载比旧的乘客的两倍。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>新的终端可以承载比旧的乘客的两倍。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Fewer than one in five families said they could afford to move.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>五个家庭中，只有不到一个家庭说他们可以搬家。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>五个家庭中，只有不到一个家庭说他们可以搬家。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">It was the driest April since records began in 1892.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>记录自1892年开始以来，这是最干旱的4月。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>记录自1892年开始以来，这是最干旱的4月。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">The central bank cut its benchmark rate by a quarter of a percentage point to 3.75%.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>央行将其基准利率降低四分之一百分点至3.75%.</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>央行将其基准利率降低四分之一百分点至3.75%<mark>。</mark></p></div>
+</div></article>
+<article data-group="blind1" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Shares in the firm fell 6.2% despite a rise in annual profits.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>尽管公司年利回收上升，但公司股票下跌6.2%.</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>尽管公司年<mark>度</mark>利<mark>润</mark>上升，但公司股票下跌6.2%<mark>。</mark></p></div>
+</div></article>
+<article data-group="blind1" data-diff="1" data-pick="9">
+<div class="cardhead"><h3>金额和单位<span class="lang">英语调试用例</span></h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">The cost of the project has risen from £850 million to £1.4 billion.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>项目成本从850亿英 ?? 升至14亿英 ?? .</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>项目成本从8<mark>.</mark>5亿英<mark>镑</mark>升至14亿英<mark>镑。</mark></p></div>
+</div><p class="focus"><b>核对重点</b> 850 million 是 8.5 亿，1.4 billion 是 14 亿。两个金额都以英镑计。</p></article>
+<article data-group="blind1" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Oil was trading at $78.45 a barrel, down 90 cents on Friday&#x27;s close.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>石油价格在每桶78.45美元，</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>石油价格在78.45美元<mark>/桶</mark>，<mark>比周五的收盘价下降90美分。</mark></p></div>
+</div></article>
+<article data-group="blind1" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Voting ends at 21:00 local time (18:00 GMT).</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>投票结束于当地时间21点 (当地时间18点).</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>投票结束于当地时间21点 (<mark>格林威奇</mark>时间18点).</p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">The first train is due to leave at 06:15 BST on Monday, 14 June.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>预计6月14日星期一，时间为6:15起，第一列车出发。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>预计6月14日星期一，时间为6:15起，第一列车出发。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">The ban will apply to vehicles registered after 1 January 2028.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>禁止在2028年1月1日之后登记的车辆。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>禁止在2028年1月1日之后登记的车辆。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">A court has given ministers 48 hours to publish the report in full.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>法院给部长们48小时时间发表完整的报告。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>法院给部长们48小时时间发表完整的报告。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">As the sun rose, volunteers went from door to door to check on older residents.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>随着日光升起，志愿者从门到门去检查老年人。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>随着日光升起，志愿者从门到门去检查老年人。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">The school, which closed last spring, is being used as a temporary shelter.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>校园上个春天关闭，</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>去年</mark>春天关闭<mark>的学校被用来作为临时庇护所。</mark></p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Our correspondent in Lisbon says the queues now stretch for nearly two kilometres.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>现在，我们的记者说，排队长达2公里。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>现在，我们的记者说，排队长达2公里。</p></div>
+</div></article>
+<article data-group="blind1" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语调试用例</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">We&#x27;ll bring you the latest from the summit as soon as the news conference gets under way.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>我们会在新闻发布会开始后，为您带来最新的峰会消息。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>我们会在新闻发布会开始后，为您带来最新的峰会消息。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Chancellor under fire over tax U-turn</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>总理因税收转变而受到指控</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>总理因税收转变而受到指控</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Missing climbers found alive</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>失踪的登山者被发现活着</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>失踪的登山者被发现活着</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Factory closure puts 900 jobs at risk</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>工厂关闭将导致900个工作机会面临危险</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>工厂关闭将导致900个工作机会面临危险</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Opposition gains ground in coastal seats</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>反对派在沿海席位上获得了领地</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>反对派在沿海席位上获得了领地</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">A jury has cleared two former directors of fraud but failed to reach a verdict on a third.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>陪审团已经清除了两个前董事的欺诈，</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>陪审团已经清除了两个前董事的欺诈，</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">The council has shelved proposals to turn the old fire station into flats.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>议会已经放弃了将旧消防局改成公寓的建议。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>议会已经放弃了将旧消防局改成公寓的建议。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">The president is expected to stand down once a successor has been sworn in.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>总统将在继任者宣誓就任后辞职。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>总统将在继任者宣誓就任后辞职。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Police say they have yet to establish what caused the explosion at a warehouse on the outskirts of the city.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>警方说，他们还没有确定在城市郊区的一个仓库爆炸的原因。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>警方说，他们还没有确定在城市郊区的一个仓库爆炸的原因。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">&quot;We have enough fuel for another two days at most,&quot; the hospital&#x27;s director told us.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>医院主任告诉我们：&quot;我们还有足够的燃料，最多需要两天。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>医院主任告诉我们：&quot;我们还有足够的燃料，最多需要两天。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">&quot;Had the alarm gone off any later, we might not have got out in time,&quot; one resident said.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>&quot;如果警钟稍后响起，我们可能不会及时离开&quot;,一位居民说。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>&quot;如果警钟稍后响起，我们可能不会及时离开&quot;,一位居民说。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="1" data-pick="1">
+<div class="cardhead"><h3>乘客人数和时区<span class="lang">英语独立测试</span></h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">The aircraft, carrying 127 passengers and six crew, landed in Dublin shortly before 04:30 GMT.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>乘客和6名机组人员的飞机在格林顿时间4点30分前抵达了都柏林。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>载着127名</mark>乘客和6名机组人员的飞机在格林<mark>威奇</mark>时间4点<mark>半</mark>前抵达都柏林。</p></div>
+</div><p class="focus"><b>核对重点</b> 这条来自独立测试。请核对 127 名乘客、6 名机组人员，以及格林威治标准时间 4 点半前。</p></article>
+<article data-group="blind2" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Emergency repairs are due to start at 10 pm on 3 September and could take up to a fortnight.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>紧急维修将于9月3日晚上10点开始，可能持续两周。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>紧急维修将于9月3日<mark>22</mark>点开始，可能持续两周。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">The retailer reported a pre-tax loss of £12.6 million, compared with a profit of £4 million a year earlier.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>零售商报告了税前损失1260万英 ?? ,</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>零售商报告了税前损失1260万英 ?? ,</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Under the deal, households earning less than €32,000 a year will receive a one-off payment of €450.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>根据该协议，每年收入不到32,000欧元的家庭将获得一次性支付450欧元。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>根据该协议，每年收入不到32,000欧元的家庭将获得一次性支付450欧元。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">The local currency hit a five-year low against the dollar before recovering some of its losses.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>美元的低点是当地货币的低点，</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>美元的低点是当地货币的低点，</p></div>
+</div></article>
+<article data-group="blind2" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Just over two-thirds of those surveyed backed the measure, up from 58% in March.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>仅仅有三分之二的受访者支持该措施，而3月份的比例则为58%.</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>仅仅有三分之二的受访者支持该措施，而3月份的比例则为58%<mark>。</mark></p></div>
+</div></article>
+<article data-group="blind2" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">Unless the wind changes direction, smoke from the fires could reach the capital by dawn.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果风不改变方向，火焰的烟雾可能在黎明之前抵达首都。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p><mark>除非</mark>风改变方向，火<mark>灾</mark>的烟雾可能在黎明之前抵达首都。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="1" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">有变化</span></div>
+<p class="source" dir="auto" lang="en">If the vote goes ahead as planned, the result is unlikely to be known until Wednesday morning.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>如果投票按计划进行，结果很可能不会到星期三早上才知晓。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>如果投票按<mark>照</mark>计划进行，结果可能<mark>直</mark>到<mark>周</mark>三早上才知晓。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">An investigation by the public spending watchdog found that almost half the equipment ordered during the emergency had never been used.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>公共支出监督机构的调查发现，</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>公共支出监督机构的调查发现，</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">The reservoir is filling up again, although it would take several more weeks of heavy rain to bring it back to normal levels.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>尽管下雨还需要几周才能恢复到正常水平。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>尽管下雨还需要几周才能恢复到正常水平。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">For now, at least, both sides appear willing to give the new mediator a chance.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>至少现在，双方似乎愿意给新调解员一个机会。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>至少现在，双方似乎愿意给新调解员一个机会。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Well, you can probably hear the crowd behind me as the players make their way onto the pitch.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>球员们走进场场，你可能会听到我后面的人群。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>球员们走进场场，你可能会听到我后面的人群。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Let&#x27;s cross live to our reporter at the port to find out why so many lorries are still waiting to get through.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>我们要直接向港口的记者通讯，了解为什么有这么多卡车仍在等待到达。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>我们要直接向港口的记者通讯，了解为什么有这么多卡车仍在等待到达。</p></div>
+</div></article>
+<article data-group="blind2" data-diff="0" data-pick="0">
+<div class="cardhead"><h3>英语独立测试</h3><span class="state">相同</span></div>
+<p class="source" dir="auto" lang="en">Just to bring you up to date, we&#x27;ve heard in the past few minutes that the rescue operation is over.</p>
+<div class="pair">
+<div class="old"><h4>旧版 <span>v1.0.0</span></h4><p>为了让你了解，我们听说救援行动结束了。</p></div>
+<div class="new"><h4>新版 v1.0.1</h4><p>为了让你了解，我们听说救援行动结束了。</p></div>
+</div></article></div>
+<p id="empty" hidden>这组样本的两版文字相同。取消勾选「只看有变化的译文」即可查看。</p>
+<section id="speed"><h2>语音字幕要等多久</h2>
+<p>同一段合成英文新闻包含两个短句。每版实时回放 4 次，均使用 Base 语音模型，8 次出字的原文、译文和分段都一致。从保留的音频片段结束到程序发出字幕的时间如下。</p>
+<table><thead><tr><th>语音字幕</th><th>旧版 v1.0.0</th><th>新版 v1.0.1</th></tr></thead>
+<tbody><tr><th scope="row">平均等待</th><td>1.383 秒</td><td>1.022 秒</td></tr>
+<tr><th scope="row">等待中位数</th><td>1.373 秒</td><td>0.998 秒</td></tr></tbody></table>
+<p class="detail">本地模拟回放，不含播放器、设备和界面绘制延迟。程序在停顿时尝试提前识别，音频完全匹配才复用结果。短样本和电脑负载都会影响数字。连续快读、嘈杂背景或缺少停顿时仍会有延迟。</p>
+<h2 style="margin-top:30px">文字翻译耗时</h2>
+<p>模型预热后，在同一台电脑上交替运行两个版本，每次清除译文缓存。独立测试的原句没有用于编写翻译规则。数据来自发布前的同机测试。调试用例包括曾出现漏译的长句，补全译文可能需要更多时间。</p><p><b>英语独立测试</b>　共 24 句，每个版本各测 48 次单句和 12 批。</p>
+<table><thead><tr><th>测试方式</th><th>旧版 v1.0.0</th><th>新版 v1.0.1</th></tr></thead>
+<tbody><tr><th scope="row">单句 · 中位数</th><td>0.507 秒</td><td>0.472 秒</td></tr><tr><th scope="row">单句 · 均值</th><td>0.527 秒</td><td>0.516 秒</td></tr><tr><th scope="row">每批 8 句 · 中位数</th><td>1.581 秒</td><td>1.693 秒</td></tr><tr><th scope="row">每批 8 句 · 均值</th><td>1.489 秒</td><td>1.563 秒</td></tr></tbody></table><p><b>英语调试用例</b>　共 24 句，每个版本各测 24 次单句和 6 批。</p>
+<table><thead><tr><th>测试方式</th><th>旧版 v1.0.0</th><th>新版 v1.0.1</th></tr></thead>
+<tbody><tr><th scope="row">单句 · 中位数</th><td>0.434 秒</td><td>0.497 秒</td></tr><tr><th scope="row">单句 · 均值</th><td>0.436 秒</td><td>0.480 秒</td></tr><tr><th scope="row">每批 8 句 · 中位数</th><td>1.239 秒</td><td>1.360 秒</td></tr><tr><th scope="row">每批 8 句 · 均值</th><td>1.194 秒</td><td>1.364 秒</td></tr></tbody></table>
+<p class="detail">批量数据按整批计时。这里只测本机的文字翻译，不含视频采集、画面文字识别、语音转写或字幕显示。实际直播延迟会随硬件、语速和画面而变化。</p></section>
+<footer><a href="#top">返回顶部 ↑</a>样本仅供逐句核对，无法据此推断所有语种的直播准确率。重复测试的相同原句只展示首轮译文。</footer>
+</main><script>
+const get=id=>document.getElementById(id);
+const cards=Array.from(get('cards').children);
+function refresh(){
+  const group=get('group').value, changed=get('diff').checked;
+  let visible=0, total=0, differences=0;
+  for(const card of cards){
+    const pick=Number(card.dataset.pick), diff=card.dataset.diff==='1';
+    const include=group==='all'||(group==='pick'?pick>0:group===card.dataset.group);
+    card.hidden=!(include&&(!changed||diff));
+    card.style.order=group==='pick'?pick:0;
+    if(include){total++;if(diff)differences++;}
+    if(!card.hidden)visible++;
+  }
+  get('count').textContent='显示 '+visible+' / '+total+' 条　·　'+differences+' 条有变化';
+  get('empty').hidden=visible>0;
+}
+get('group').addEventListener('change',refresh);
+get('diff').addEventListener('change',refresh);
+get('reset').addEventListener('click',()=>{get('group').value='pick';get('diff').checked=false;refresh()});
+refresh();
+</script></body></html>

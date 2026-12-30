@@ -15,9 +15,11 @@ def pack(app,out):
         raise ValueError("Offline speech library verification failed")
     subprocess.run([sys.executable,str(prepare_assets.OCR/"verify_ocr.py"),
                     "--data-dir",str(report/"tessdata"),"--license-file",str(report/"LICENSE")],check=True)
-    assert all((app/item).is_file() for item in ("LiveLens.exe","_internal/VoiceBridge.exe","_internal/espeak-ng.dll","ocrpacks/languages.json"))
+    assert all((app/item).is_file() for item in ("LiveLens.exe","_internal/VoiceBridge.exe","_internal/espeak-ng.dll","ocrpacks/languages.json",
+                    "译文对比.html","licenses/OpenCC/LICENSE","_internal/opencc/clib/share/opencc/s2tw.json",
+                    "_internal/opencc/clib/share/opencc/t2s.json"))
     out.mkdir(exist_ok=True,parents=True)
-    archive=out/"LiveLens-1.0.0-Windows-x64-Portable.zip"
+    archive=out/"LiveLens-1.0.1-Windows-x64-Portable.zip"
     paths=sorted(app.rglob("*"))
     with ZipFile(archive.with_suffix(".partial"),"w",compression=ZIP_DEFLATED,compresslevel=1) as z:
         for p in paths:
@@ -28,7 +30,7 @@ def pack(app,out):
             if (p.suffix.lower() in {".wav",".ini",".log",".env",".pyc",".pdb",".key",".pem",".db",".bak"}
                 or any(part in (".git","__pycache__",".ssh",".codex") for part in rel.parts)
                 or rel.parts[0] not in ("LiveLens.exe","_internal","models","ocrpacks","licenses","docs","NOTICE.md",
-                    "界面示例.png","使用说明.md","第三方说明.md","翻译效果.png","悬浮控制条.png","先读我.txt")):
+                    "界面示例.png","使用说明.md","第三方说明.md","翻译效果.png","悬浮控制条.png","先读我.txt","译文对比.html")):
                 raise ValueError(f"Unreviewed file: {p}")
             z.write(p,"LiveLens/"+rel.as_posix(),compress_type=ZIP_STORED if p.suffix==".bin" else ZIP_DEFLATED)
     with ZipFile(archive.with_suffix(".partial")) as z:

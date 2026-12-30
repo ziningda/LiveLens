@@ -5,7 +5,7 @@ import json
 import re
 from urllib.request import Request, urlopen
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 PROJECT = "ziningda/LiveLens"
 RELEASE_URL = "https://github.com/" + PROJECT + "/releases/latest"
 API = "https://api.github.com/repos/" + PROJECT + "/releases/latest"

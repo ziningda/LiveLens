@@ -510,7 +510,8 @@ class Main(QWidget):
         badge.setToolTip("内置画面文字识别包\n"+"、".join(LANGUAGES[c] for c in available if c in LANGUAGES))
         self.update_link=button("发现新版本",self.open_release,"textbtn")
         self.update_link.hide()
-        top=row(icon,label("映译","heading"),label("LiveLens","brand"),label("v"+VERSION,"small"),None,self.update_link,badge,gap=11)
+        top=row(icon,label("映译","heading"),label("LiveLens","brand"),label("v"+VERSION,"small"),None,
+                button("译文对比",self.open_comparison,"textbtn"),self.update_link,badge,gap=11)
         base.addLayout(top)
         content=QWidget()
         content.setMinimumHeight(456)
@@ -747,6 +748,14 @@ class Main(QWidget):
                 self.prefs.setValue("updates/automatic",self.auto_update)
             self.set_auto_hide(d.auto_hide.isChecked())
         d.deleteLater()
+
+    def open_comparison(self):
+        folder=Path(sys.executable if getattr(sys,"frozen",False) else __file__).resolve().parent
+        file=folder/"译文对比.html"
+        if not getattr(sys,"frozen",False):
+            file=folder.parent/file.name
+        if not file.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(file))):
+            QMessageBox.information(self,"映译 · 译文对比","请打开程序旁的「译文对比.html」查看中文翻译样例。")
 
     def open_release(self):
         if not QDesktopServices.openUrl(QUrl(updates.RELEASE_URL)):
@@ -1089,6 +1098,9 @@ class Main(QWidget):
                 changed.add(key)
             self.seen=changed
             self.panel.msg.setText(f"画面 {len(items)} 处" if items else "扫描中")
+        elif name=="speech_history":
+            start,end,raw,out=data
+            self.record(start,"语音",raw,out)
         elif name=="spoken":
             start,end,raw,out=data
             self.ontop.set_audio(raw,out)
@@ -1161,6 +1173,13 @@ def validate(app,folder):
         report["monitors"]=[overlay.physical(s) for s in QApplication.screens()]
         t=time.monotonic()
         mt=Translator()
+        report["news_zh"]=mt.translate(["Breaking news: A strong storm is approaching.",
+            "The talks ended on Friday, two days earlier than expected."],"en","zh")
+        assert report["news_zh"][0].startswith("突发新闻：")
+        assert "强暴暴" not in report["news_zh"][0]
+        assert "两天" in report["news_zh"][1]
+        report["news_tw"]=mt.translate(["会议从周一推迟到周五。"],"zh","zh-TW")
+        assert "會議" in report["news_tw"][0]
         txts=live_ocr.recognize(sample.to_pil(frame),"en")
         result=translate_frame(mt,txts,"en","zh")
         report["frame"]=list(zip([v.raw for v in result],[v.translated for v in result]))

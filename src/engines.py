@@ -8,6 +8,8 @@ import sys
 from collections import OrderedDict
 from functools import lru_cache
 import logging
+import quality
+import news_terms
 from pathlib import Path
 from threading import Lock
 from typing import TYPE_CHECKING
@@ -223,11 +225,20 @@ class Translator:
             for i, raw in enumerate(output):
                 if not any(char.isalpha() for char in raw) or _VALUE.fullmatch(raw):
                     continue  # Preserve clocks, scores, percentages and punctuation.
+                if source=="auto" and target in quality.CHINESE:
+                    auto_label=news_terms.lookup_auto(raw,target)
+                    if auto_label:
+                        output[i]=auto_label
+                        continue
                 src = _guess_language(raw) if source == "auto" else source
+                if target in quality.CHINESE and src in quality.CHINESE:
+                    if target!=src or source=="auto":
+                        output[i]=quality.script(raw,target)
+                    continue
                 if src == target:
                     continue
-                if src == "en" and target in ("zh", "zh-TW"):
-                    label = _news_label(raw, target)
+                if target in quality.CHINESE:
+                    label = news_terms.lookup(raw,src,target) or (_news_label(raw,target) if src=="en" else None)
                     if label:
                         output[i] = label
                         continue
@@ -240,21 +251,30 @@ class Translator:
 
         if not pending:
             return output
-        target_tag = _SPECS[target][1]
-        tokens = [
-            [_SPECS[src][1], *self._sp.encode(text, out_type=str), "</s>"]
-            for src, _, text in pending
-        ]
+        chinese = target in quality.CHINESE
+        target_tag = _SPECS["zh" if chinese else target][1]
+        tokens, prepared = [], []
+        for src, _, text in pending:
+            prefix, parts = quality.prepare(text,src) if chinese else ("",(text,))
+            prepared.append((prefix,parts))
+            for part in parts:
+                tokens.append([_SPECS[src][1], *self._sp.encode(part,out_type=str), "</s>"])
         results = self._model.translate_batch(
             tokens, target_prefix=[[target_tag] for _ in tokens],
             beam_size=1, max_batch_size=8,
             max_decoding_length=min(384, max(24, max(map(len, tokens)) * 3)),
             no_repeat_ngram_size=4, disable_unk=True,
         )
+        decoded = iter(_typography(_clean(self._sp.decode(
+                     [token for token in result.hypotheses[0] if token not in _LANG_TAGS])),target)
+                       for result in results)
+        final=[]
+        for key,(prefix,parts) in zip(pending,prepared,strict=True):
+            values=[next(decoded) for _ in parts]
+            value=(quality.finish(key[2],key[0],target,prefix,parts,values) if chinese else values[0])
+            final.append(value or key[2])
         with self._lock:
-            for key, result in zip(pending, results, strict=True):
-                parts = [part for part in result.hypotheses[0] if part not in _LANG_TAGS]
-                value = _typography(_clean(self._sp.decode(parts)), target) or key[2]
+            for key, value in zip(pending,final,strict=True):
                 for i in pending[key]:
                     output[i] = value
                 self._cache[key] = value

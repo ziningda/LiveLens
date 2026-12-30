@@ -315,7 +315,14 @@ class Overlay(QWidget):
 
     def _restart_timer(self):
         if self.caption.offset is None and (self.previewing or self.spoken):
-            self.expire.start(10000 if self.previewing else min(10000,max(4400,len(self.spoken[1])*115)))
+            # Small captions need less time, while long lines must stay readable.
+            # New speech always replaces the previous caption immediately.
+            if self.previewing:
+                self.expire.start(10000)
+            else:
+                value = self.spoken[1]
+                units = sum(1 if ord(c)<128 else 2 for c in value)
+                self.expire.start(min(6500,max(2100,800+units*60)))
 
     def set_audio(self, raw, val):
         self.spoken = (raw, val)

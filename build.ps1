@@ -29,7 +29,7 @@ try {
             Copy-Item -LiteralPath 'src\models' -Destination $output -Recurse -Force
         }
         Copy-Item -LiteralPath 'ocrpacks' -Destination $output -Recurse -Force
-        foreach ($file in 'docs','licenses','NOTICE.md','使用说明.md','第三方说明.md','界面示例.png','翻译效果.png','悬浮控制条.png','先读我.txt') {
+        foreach ($file in 'docs','licenses','NOTICE.md','使用说明.md','第三方说明.md','界面示例.png','翻译效果.png','悬浮控制条.png','先读我.txt','译文对比.html') {
             if (Test-Path -LiteralPath $file) {
                 Copy-Item -LiteralPath $file -Destination $output -Recurse -Force
             }

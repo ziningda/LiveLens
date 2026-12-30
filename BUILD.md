@@ -71,4 +71,4 @@ Get-Content -LiteralPath .\build\validation\report.json -Encoding UTF8
 
 ## 代码入口
 
-主面板、控制条和记录在 src/main.py。src/session.py 连接采集与处理队列。src/live_ocr.py 负责画面识别，src/headlines.py 区分主标题和其他文字，src/overlay.py 绘制字幕并处理拖动。src/live_audio.py 处理播放声音，src/VoiceBridge.cs 负责朗读和音频回环，src/engines.py 管理翻译和语音模型。
+主面板、控制条和记录在 src/main.py。src/session.py 连接采集与处理队列。src/live_ocr.py 负责画面识别，src/headlines.py 区分主标题和其他文字，src/overlay.py 绘制字幕并处理拖动。src/live_audio.py 处理播放声音，src/VoiceBridge.cs 负责朗读和音频回环，src/engines.py 管理翻译和语音模型。src/quality.py 和 src/news_terms.py 处理中文翻译和栏目词表，OpenCC 提供简繁转换。发布包须包含译文对比.html、OpenCC 的运行库、词典及许可。
