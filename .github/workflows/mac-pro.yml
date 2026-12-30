@@ -62,8 +62,8 @@ jobs:
           test -x "$APP/Contents/MacOS/LiveLens"
           test -x "$APP/Contents/Frameworks/LiveLensAudio"
           /usr/libexec/PlistBuddy -c 'Print :NSAudioCaptureUsageDescription' "$APP/Contents/Info.plist"
-          lipo -verify_arch arm64 "$APP/Contents/MacOS/LiveLens"
-          lipo -verify_arch arm64 "$APP/Contents/Frameworks/LiveLensAudio"
+          lipo "$APP/Contents/MacOS/LiveLens" -verify_arch arm64
+          lipo "$APP/Contents/Frameworks/LiveLensAudio" -verify_arch arm64
           cd ../..
           mkdir -p build/unpacked-check
           cp "$NEWS_TEST_WAV" build/unpacked-check/
