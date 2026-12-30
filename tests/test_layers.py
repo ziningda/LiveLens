@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QApplication
 from main import Main
 import overlay
 from session import Label, Session
+from fonts import ui_font_files
 
 
 TITLE = Label("WORLD NEWS", "国际新闻", 22, 24, 164, 27)
@@ -32,9 +33,8 @@ class SubtitleLayers(unittest.TestCase):
         with patch.dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_SCALE_FACTOR="1.5"):
             cls.app = QApplication.instance() or QApplication([])
         cls.app.setQuitOnLastWindowClosed(False)
-        fonts = Path(os.environ["WINDIR"]) / "Fonts"
-        for name in ("msyh.ttc", "msyhbd.ttc", "arial.ttf"):
-            QFontDatabase.addApplicationFont(str(fonts / name))
+        for filename in ui_font_files():
+            QFontDatabase.addApplicationFont(filename)
         cls.screen = cls.app.primaryScreen()
 
     def setUp(self):
@@ -42,7 +42,7 @@ class SubtitleLayers(unittest.TestCase):
         affinity.start()
         self.addCleanup(affinity.stop)
         self.region = QRect(51, 84, 398, 249)  # logical pixels, deliberately offset
-        self.layer = overlay.Overlay(self.screen, overlay.physical(self.screen, self.region),
+        self.layer = overlay.Overlay(self.screen, overlay.display_rect(self.screen, self.region),
                                      1.0, True, 255)
         self.addCleanup(self.layer.deleteLater)
         self.addCleanup(self.layer.hide)

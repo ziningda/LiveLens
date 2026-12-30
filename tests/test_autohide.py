@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QApplication
 from main import Main
 import overlay
 from session import Session
+from fonts import ui_font_files
 
 
 class AutoHideBar(unittest.TestCase):
@@ -24,8 +25,8 @@ class AutoHideBar(unittest.TestCase):
         with patch.dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_SCALE_FACTOR="1.5"):
             cls.app = QApplication.instance() or QApplication([])
         cls.app.setQuitOnLastWindowClosed(False)
-        for name in ("msyh.ttc", "msyhbd.ttc", "arial.ttf"):
-            QFontDatabase.addApplicationFont(str(Path(os.environ["WINDIR"]) / "Fonts" / name))
+        for filename in ui_font_files():
+            QFontDatabase.addApplicationFont(filename)
 
     def setUp(self):
         # Patch for the entire test, including any stop/start transitions.

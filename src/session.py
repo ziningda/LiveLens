@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import os
 from pathlib import Path
 import queue
 import subprocess
+import sys
 import threading
 import time
 from typing import Callable
@@ -13,6 +15,17 @@ from typing import Callable
 from engines import Speech, Translator
 
 ROOT = Path(__file__).resolve().parent
+
+
+def mac_audio_helper() -> Path | None:
+    for candidate in (
+        ROOT / "LiveLensAudio",
+        Path(getattr(sys, "_MEIPASS", ROOT)) / "LiveLensAudio",
+        Path(sys.executable).resolve().parent / "LiveLensAudio",
+    ):
+        if candidate.is_file():
+            return candidate
+    return None
 
 
 @dataclass(frozen=True)
@@ -154,6 +167,14 @@ class Session:
         import live_audio
         def level(value):
             self.send("level", value)
+        if sys.platform == "darwin":
+            try:
+                self._voice_capture(live_audio, self._on_phrase, level)
+                return
+            except (OSError, RuntimeError, subprocess.SubprocessError) as err:
+                if self.stop.is_set():
+                    return
+                raise RuntimeError(f"无法读取系统播放声音：{err}") from err
         if self.opt.voice:
             try:
                 self._voice_capture(live_audio, self._on_phrase, level)
@@ -167,6 +188,8 @@ class Session:
                            self._prepare_pause)
 
     def _voice_capture(self, sound, on_phrase, level):
+        if sys.platform == "darwin":
+            return self._voice_capture_mac(sound, on_phrase, level)
         import numpy as np
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         p = subprocess.Popen([str(ROOT / "VoiceBridge.exe"), self.opt.target],
@@ -205,6 +228,117 @@ class Session:
             if p.poll() is None:
                 p.terminate()
             p.wait(timeout=2)
+
+    def _voice_capture_mac(self, sound, on_phrase, level):
+        import select
+        helper = mac_audio_helper()
+        if helper is None:
+            raise RuntimeError("未找到 macOS 音频桥接程序，请先运行 build_macos.sh。")
+
+        p = subprocess.Popen([str(helper), self.opt.target],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             bufsize=0)
+        self.bridge = p
+
+        def stop_child():
+            while p.poll() is None:
+                if self.stop.wait(.1):
+                    try:
+                        p.stdin.close()
+                        p.wait(timeout=.45)
+                    except (subprocess.TimeoutExpired, OSError):
+                        p.terminate()
+                    break
+
+        threading.Thread(target=stop_child, daemon=True).start()
+
+        def helper_error(default):
+            try:
+                p.wait(timeout=1.5)
+            except subprocess.TimeoutExpired:
+                pass
+            message = ""
+            if p.poll() is not None:
+                try:
+                    message = p.stderr.read().decode("utf-8", "replace").strip()
+                except (OSError, ValueError):
+                    pass
+            return message or default
+
+        phrases = None
+        try:
+            fd = p.stdout.fileno()
+            pending = bytearray()
+
+            def read_some(timeout):
+                ready, _, _ = select.select([p.stdout], [], [], timeout)
+                if not ready:
+                    return None
+                chunk = os.read(fd, 65536)
+                return chunk
+
+            header_bytes = bytearray()
+            while b"\n" not in header_bytes:
+                piece = read_some(5.0)
+                if piece is None:
+                    raise RuntimeError(helper_error("macOS 音频桥接程序未能启动。"))
+                if not piece:
+                    raise RuntimeError(helper_error("macOS 音频桥接程序未能启动。"))
+                header_bytes.extend(piece)
+            header_line, _, remainder = header_bytes.partition(b"\n")
+            pending.extend(remainder)
+            try:
+                header = json.loads(header_line.decode("utf-8"))
+                rate = float(header["rate"])
+                channels = int(header["channels"])
+            except (ValueError, KeyError, TypeError) as exc:
+                raise RuntimeError(f"macOS 音频桥接返回了无效格式：{exc}") from exc
+            if header.get("format") != "f32le" or rate <= 0 or channels <= 0:
+                raise RuntimeError("macOS 音频桥接返回了不支持的采样格式。")
+            if self.opt.voice and not header.get("voice"):
+                self.send("audio_status", "当前系统没有目标语言的朗读语音；语音字幕继续运行。")
+            self.send("audio_status", "正在读取系统播放声音，已排除本程序的朗读")
+            phrases = sound.Phrases(rate, on_phrase, self.opt.chunk, self._prepare_pause)
+            chunk = int(round(rate * .02)) * channels * 4
+            i = 0
+            last_audio = time.monotonic()
+            idle = True
+            while not self.stop.is_set():
+                while len(pending) >= chunk and not self.stop.is_set():
+                    packet = bytes(pending[:chunk])
+                    del pending[:chunk]
+                    data = sound.mono(packet, channels)
+                    value = phrases.feed(data, time.monotonic())
+                    last_audio = time.monotonic()
+                    idle = False
+                    if i % 4 == 0:
+                        level(value)
+                    i += 1
+                if self.stop.is_set():
+                    break
+                piece = read_some(.08)
+                if piece is None:
+                    # A process tap only invokes its callback while audio is
+                    # active. Treat a quiet pipe like trailing WASAPI silence.
+                    if not idle and time.monotonic() - last_audio >= .38:
+                        phrases.finish()
+                        level(0.0)
+                        idle = True
+                    continue
+                if not piece:
+                    if self.stop.is_set():
+                        break
+                    raise RuntimeError(helper_error("macOS 系统音频采集已中断。"))
+                pending.extend(piece)
+        finally:
+            self.bridge = None
+            if p.poll() is None:
+                p.terminate()
+            try:
+                p.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait(timeout=2)
 
     def _phrases(self):
         import numpy as np
@@ -270,10 +404,9 @@ class Session:
                     continue
                 self.send("spoken", (start, end, text, out))
                 child = self.bridge
-                if child and child.poll() is None:
+                if self.opt.voice and child and child.poll() is None:
                     try:
                         child.stdin.write((out.replace("\n", " ") + "\n").encode("utf-8"))
                         child.stdin.flush()
                     except (OSError,ValueError):
                         pass  # The audio worker handles a stopped speech process.
-

@@ -1,4 +1,6 @@
-# 在 Windows 上构建映译
+# 构建映译 LiveLens
+
+Windows 构建方法见下方原有章节；macOS（Apple Silicon）构建见文末「macOS（Apple Silicon）构建」，使用说明见 [使用说明-macOS.md](使用说明-macOS.md)。
 
 使用 Windows 11 x64、Python 3.12 x64 和 PowerShell。构建脚本通过系统 .NET Framework 4 的 C# 编译器和 System.Speech 编译 VoiceBridge。先查看[第三方说明](第三方说明.md)，NLLB 翻译模型限非商业用途。
 
@@ -78,3 +80,73 @@ Get-Content -LiteralPath .\build\validation\report.json -Encoding UTF8
 `src/updates.py` 查询本项目的 GitHub 正式版。完整包命名保留 `LiveLens-版本-Windows-x64-Portable.zip`，使旧版能发现更新。补丁须命名为 `LiveLens-Update-旧版本-to-新版本-Windows.zip`，压缩包从 `LiveLens/` 开始，含新版 LiveLens.exe 和全部变化文件。只有升级不需要删除旧文件时才生成覆盖补丁。发布前把每个补丁应用到与之匹配的旧版副本，逐项核对结果与完整包一致，保留本地设置。
 
 `src/update_download.py` 选择匹配当前版本的附件并核验下载。程序只接受 GitHub 报告的 SHA-256、文件大小和官方地址。没有合适的小包时显示完整包大小，请用户确认。`src/update_files.py` 检查 ZIP 路径、文件范围和目录，再备份替换。`src/upgrade.py` 在应用同级临时目录运行更新助手，等待主进程退出，安装并核对重启信号，异常时尝试回滚。升级时请勿手动中断进程或删除备份。
+
+## macOS（Apple Silicon）构建
+
+要求 macOS 14.2 或更新版本（建议 macOS 15）、Apple Silicon、Xcode Command Line Tools（Swift 6 编译器）和 Python 3.12。Python 3.12 可用 `brew install python@3.12` 安装。macOS 版不需要 Windows 专用依赖，也无需 eSpeak NG 或 C# VoiceBridge。
+
+### 1. 环境与离线资源
+
+~~~bash
+python3.12 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements-macos.txt
+python prepare_assets.py --only models
+python prepare_assets.py --only ocr
+python prepare_assets.py --only models --check
+python prepare_assets.py --only ocr --check
+~~~
+
+模型和 OCR 数据位于 `src/models` 与 `ocrpacks/tessdata`，均被 Git 忽略。无法直连 GitHub/Hugging Face 时可先配置系统代理或 `HTTPS_PROXY`。准备脚本按固定哈希校验全部运行时文件。
+
+### 2. 构建与打包
+
+~~~bash
+chmod +x build_macos.sh
+./build_macos.sh --check
+./build_macos.sh --check --zip
+~~~
+
+脚本依次：
+
+1. 把 `src/macos/LiveLensAudio.swift` 编译为 `src/LiveLensAudio`，并运行 `--probe` 验证 Core Audio 进程 tap。
+2. 校验模型与 30 个 OCR 包。
+3. 用 PyInstaller 按 `LiveLens-mac.spec` 生成 `dist/macos/LiveLens.app`。
+4. 把模型、OCR 数据、版本和许可说明放入应用包，执行 ad-hoc 签名。
+5. `--check` 时用打包后的 `LiveLens` 执行 `--check build/macos-validation`，生成截图与 `report.json`；`--zip` 时额外生成 `dist/macos/LiveLens-macOS-arm64-Portable.zip` 及 `.sha256`。
+
+完整应用包约 1.6–2 GB。首次从 Finder 打开未公证的本地构建时，系统可能要求在“隐私与安全性”中放行；屏幕录制与系统音频采集权限也需要用户在系统设置中授权。
+
+### 3. 从源码运行
+
+~~~bash
+QT_QPA_PLATFORM=cocoa PYTHONPATH=src venv/bin/python src/main.py
+~~~
+
+源码运行前先执行一次 `build_macos.sh` 或至少完成 Swift 编译，使 `src/LiveLensAudio` 存在。
+
+### 4. macOS 验证命令
+
+~~~bash
+mkdir -p build/macos-validation
+say -v Samantha -o build/macos-validation/sample.wav \
+  --data-format=LEI16@16000 "Good evening. Welcome to the world news."
+
+QT_QPA_PLATFORM=offscreen PYTHONPATH=src:tests venv/bin/python -m unittest discover -s tests -p 'test_*.py' -v
+QT_QPA_PLATFORM=offscreen PYTHONPATH=src:tests venv/bin/python tests/check_mac_session.py
+PYTHONPATH=src:tests venv/bin/python tests/check_mac_audio.py build/macos-validation/sample.wav
+QT_QPA_PLATFORM=cocoa PYTHONPATH=src:tests venv/bin/python tests/check_mac_exclusion.py
+~~~
+
+- 离屏单元测试覆盖更新、头条分类、字幕图层、自动隐藏、Vision/Tesseract OCR、NLLB/Whisper 适配与音频切句。
+- `check_mac_session.py` 使用合成画面和合成语音运行完整 GUI 工作线程、翻译、记录及控制条。
+- `check_mac_audio.py` 通过系统实际播放 WAV，验证进程 tap 采集、朗读自排除、Whisper 与 NLLB；运行前请保持系统音量可听且关闭明显干扰音源。
+- `check_mac_exclusion.py` 需要已解锁的真实桌面，验证 Retina 截图、窗口自排除、鼠标穿透和语音字幕拖动窗口；屏幕锁定时脚本会明确跳过像素测试。
+
+### 5. macOS 代码入口
+
+- `src/mac_platform.py`：AppKit 窗口自排除/全屏 Space 行为、Carbon 全局快捷键、屏幕录制权限检查。
+- `src/mac_ocr.py`：Apple Vision 适配；`src/live_ocr.py` 按平台选择 Vision、Tesseract 或 Windows OCR。
+- `src/macos/LiveLensAudio.swift`：Core Audio 进程 tap + `AVSpeechSynthesizer`，Python 通过 stdin/stdout 管道驱动。
+- `src/session.py`：macOS 分支解析桥接程序 JSON 头，将原生 Float32 系统音频送入 `Phrases` 与 Whisper。
+- `LiveLens-mac.spec`、`build_macos.sh`、`requirements-macos.txt`：独立 macOS 打包与开发入口。

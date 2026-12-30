@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 )
 import sample
 import overlay
+import mac_platform
 from session import Options, Session, translate_frame
 from engines import Translator, Speech, LANGUAGES
 import live_ocr
@@ -92,6 +93,9 @@ QFrame#bar QPushButton#pin:checked {background:#14554f; color:#aeffeb;}
 QFrame#bar QPushButton:disabled {color:#8394a9;}
 QFrame#bar QPushButton#stop { background:#bd3545; }
 """
+
+if mac_platform.IS_MAC:
+    STYLES = STYLES.replace('"Microsoft YaHei UI"', '"PingFang SC"')
 
 def label(s, kind=""):
     w=QLabel(s)
@@ -301,6 +305,7 @@ class Bar(QFrame):
         if self.isVisible():
             return
         self.show()
+        overlay.configure_overlay(self, shadow=False)
         if not overlay.exclude(self) and self.enforce_exclusion:
             self.stop_tracking()
             self.hide()
@@ -343,7 +348,7 @@ class Bar(QFrame):
         self.last_hover=time.monotonic()
 
 
-class Hotkeys(QAbstractNativeEventFilter):
+class WindowsHotkeys(QAbstractNativeEventFilter):
     def __init__(self, stop, toggle):
         super().__init__()
         self.handlers={}
@@ -364,6 +369,9 @@ class Hotkeys(QAbstractNativeEventFilter):
         for i in self.handlers:
             ctypes.windll.user32.UnregisterHotKey(None,i)
         self.handlers.clear()
+
+
+Hotkeys = mac_platform.Hotkeys if mac_platform.IS_MAC else WindowsHotkeys
 
 
 class Signals(QObject):
@@ -455,7 +463,10 @@ class Main(QWidget):
             updates.version_tuple(self.ocr_version)
         except (OSError,ValueError):
             self.ocr_version="0.0.0"
-        self.update_text=f"程序 v{VERSION}  ·  识别包 v{self.ocr_version}  ·  检查后可一键升级"
+        self.update_text=(
+            f"程序 v{VERSION}  ·  识别包 v{self.ocr_version}  ·  仅查询 GitHub 版本信息"
+            if mac_platform.IS_MAC else
+            f"程序 v{VERSION}  ·  识别包 v{self.ocr_version}  ·  检查后可一键升级")
         self.serial=0
         self.session=None
         self.retired=[]
@@ -471,7 +482,16 @@ class Main(QWidget):
         self.anchor=None
         if not test:
             folder=Path(sys.executable if getattr(sys,"frozen",False) else __file__).resolve().parent
-            self.prefs=QSettings(str(folder/"LiveLens.ini"),QSettings.IniFormat)
+            if mac_platform.IS_MAC:
+                try:
+                    data_dir=Path.home()/"Library"/"Application Support"/"LiveLens"
+                    data_dir.mkdir(parents=True,exist_ok=True)
+                    prefs_path=data_dir/"LiveLens.ini"
+                except OSError:
+                    prefs_path=folder/"LiveLens.ini"
+            else:
+                prefs_path=folder/"LiveLens.ini"
+            self.prefs=QSettings(str(prefs_path),QSettings.IniFormat)
             self.auto_update=self.prefs.value("updates/automatic",True,type=bool)
             try:
                 self.last_check=int(self.prefs.value("updates/last",0))
@@ -580,11 +600,17 @@ class Main(QWidget):
         self.sound=checked("直播声音")
         self.sound.toggled.connect(self.refresh)
         self.voice=checked("朗读译文",False)
-        self.voice.setToolTip("优先使用 Windows 桌面语音，其他语言可用内置合成语音。仅朗读语音字幕。")
+        self.voice.setToolTip(
+            "使用 macOS 系统语音，自动排除本程序朗读。仅朗读语音字幕。"
+            if mac_platform.IS_MAC else
+            "优先使用 Windows 桌面语音，其他语言可用内置合成语音。仅朗读语音字幕。")
         self.voice.toggled.connect(self.refresh)
         left.addLayout(row(self.sound,None,self.voice))
-        self.device=combo([(None,"系统默认播放设备")])
-        self.device.setToolTip("选择直播使用的耳机或扬声器。不会使用麦克风。")
+        self.device=combo([(None,"系统全部播放声音" if mac_platform.IS_MAC else "系统默认播放设备")])
+        self.device.setToolTip(
+            "读取所有应用的播放声音，自动排除本程序的朗读。不会使用麦克风。"
+            if mac_platform.IS_MAC else
+            "选择直播使用的耳机或扬声器。不会使用麦克风。")
         self.dinput=button("刷新",self.devices,"textbtn")
         self.dinput.setFixedWidth(37)
         sound_row=row(self.device,self.dinput)
@@ -655,7 +681,10 @@ class Main(QWidget):
         self.clear_log()
         self.status=label("就绪","status")
         self.status.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
-        shortcuts=label("停止  Ctrl+Alt+F8     ·     切换原文  Ctrl+Alt+F9","small")
+        shortcut_text = ("停止  ⌃⌥F8     ·     切换原文  ⌃⌥F9"
+                         if mac_platform.IS_MAC else
+                         "停止  Ctrl+Alt+F8     ·     切换原文  Ctrl+Alt+F9")
+        shortcuts=label(shortcut_text,"small")
         if self.hotkeys and len(self.hotkeys.handlers)<2:
             shortcuts.setText("快捷键有冲突，请使用悬浮控制条")
         base.addLayout(row(self.status,shortcuts))
@@ -666,7 +695,7 @@ class Main(QWidget):
             return
         current=self.device.currentText()
         self.device.clear()
-        self.device.addItem("系统默认播放设备",None)
+        self.device.addItem("系统全部播放声音" if mac_platform.IS_MAC else "系统默认播放设备",None)
         try:
             import live_audio
             for index,name in live_audio.devices():
@@ -703,9 +732,15 @@ class Main(QWidget):
         self.demo.setEnabled(paused)
         self.go.setText("停止翻译" if self.session else "开始翻译")
         if voice:
-            self.note.setText("朗读模式会听取所有应用的播放声音，自动排除自身。缺少系统语音时使用内置离线语音。")
+            self.note.setText(
+                "朗读模式读取所有应用的播放声音，并自动排除本程序的系统朗读。"
+                if mac_platform.IS_MAC else
+                "朗读模式会听取所有应用的播放声音，自动排除自身。缺少系统语音时使用内置离线语音。")
         elif b:
-            self.note.setText("读取所选设备上的所有播放声音，不使用麦克风。"+("画面和声音均在本机处理。" if a else "已关闭画面识别。"))
+            self.note.setText(
+                ("读取所有应用的播放声音，自动排除本程序朗读。" if mac_platform.IS_MAC
+                 else "读取所选设备上的所有播放声音，不使用麦克风。")
+                +("画面和声音均在本机处理。" if a else "已关闭画面识别。"))
         elif a:
             self.note.setText("只识别所选画面。请让直播窗口保持可见，避免其他窗口遮住字幕。")
         else:
@@ -804,6 +839,7 @@ class Main(QWidget):
             try:
                 data=updates.latest()
                 result=(updates.compare(data,self.ocr_version),
+                        None if mac_platform.IS_MAC else
                         update_download.choose_asset(data,VERSION))
             except Exception:
                 result=None
@@ -817,7 +853,8 @@ class Main(QWidget):
         self.checking=False
         self.update_asset=None
         if isinstance(result,tuple):
-            result,self.update_asset=result
+            result,asset=result
+            self.update_asset=None if mac_platform.IS_MAC else asset
         self.update_link.setVisible(bool(result))
         if result is None:
             self.update_text="暂时无法连接 GitHub 或读取版本信息，离线翻译可继续使用。"
@@ -830,6 +867,9 @@ class Main(QWidget):
         self.update_message.emit(self.update_text)
 
     def offer_upgrade(self):
+        if mac_platform.IS_MAC:
+            self.open_release()
+            return
         if self.upgrade_dialog is not None or self.checking:
             return
         asset=self.update_asset
@@ -939,7 +979,7 @@ class Main(QWidget):
         self.region=None
         self.title_area=None
         for i,s in enumerate(QApplication.screens()):
-            x,y,w,h=overlay.physical(s)
+            w,h=overlay.screen_pixel_size(s)
             self.monitors.addItem(f"全屏  ·  显示器 {i+1}   {w} × {h}",i)
         self.monitors.blockSignals(False)
         if hasattr(self,"choose_title"):
@@ -1009,7 +1049,7 @@ class Main(QWidget):
             if self.monitors.count()>size:
                 self.monitors.removeItem(size)
             self.region=rect
-            _,_,w,h=overlay.physical(QApplication.screens()[i],rect)
+            _,_,w,h=overlay.display_rect(QApplication.screens()[i],rect)
             self.monitors.addItem(f"框选  ·  显示器 {i+1}   {w} × {h}",i)
             self.monitors.setCurrentIndex(size)
         self.picker.deleteLater()
@@ -1058,31 +1098,45 @@ class Main(QWidget):
             return
         screen=QApplication.screens()[self.monitors.currentData()]
         region=self.region if self.monitors.currentIndex()>=len(QApplication.screens()) else None
-        rect=overlay.physical(screen,region)
-        opt=Options(rect,self.source.currentData(),self.target.currentData(),self.picture.isChecked(),
+        capture_rect=overlay.physical(screen,region)
+        display_rect=overlay.display_rect(screen,region)
+        opt=Options(capture_rect,self.source.currentData(),self.target.currentData(),self.picture.isChecked(),
                     self.sound.isChecked(),self.device.currentData(),self.voice.isChecked() and self.sound.isChecked(),
                     self.options["speed"],self.options["chunk"],self.options["model"])
-        if opt.screen and sys.getwindowsversion().build < 19041:
-            QMessageBox.warning(self,"系统版本过低","全屏译文需要 Windows 10 2004 或更新版本。")
-            return
-        if opt.voice and sys.getwindowsversion().build < 20348:
-            QMessageBox.warning(self,"需要较新的系统","朗读功能需要 Windows 11。请先取消朗读。")
-            return
+        if mac_platform.IS_WINDOWS:
+            if opt.screen and sys.getwindowsversion().build < 19041:
+                QMessageBox.warning(self,"系统版本过低","全屏译文需要 Windows 10 2004 或更新版本。")
+                return
+            if opt.voice and sys.getwindowsversion().build < 20348:
+                QMessageBox.warning(self,"需要较新的系统","朗读功能需要 Windows 11。请先取消朗读。")
+                return
+        elif mac_platform.IS_MAC:
+            if opt.audio and not mac_platform.audio_supported():
+                QMessageBox.warning(self,"需要较新的系统","直播声音采集需要 macOS 14.2 或更新版本。请先取消直播声音。")
+                return
+            if opt.screen and not self.testing and not mac_platform.screen_capture_allowed():
+                mac_platform.request_screen_capture()
+                QMessageBox.warning(
+                    self,"需要屏幕录制权限",
+                    "macOS 尚未允许 LiveLens 读取屏幕。\n\n"
+                    "请在“系统设置 → 隐私与安全性 → 屏幕与系统音频录制”中允许 LiveLens，"
+                    "然后重新启动程序。")
+                return
         self.serial+=1
         ident=self.serial
         self.seen=set()
         self.tabs.setCurrentIndex(1)
-        self.ontop=overlay.Overlay(screen,rect,self.options["zoom"],self.dual,self.options["opacity"])
+        self.ontop=overlay.Overlay(screen,display_rect,self.options["zoom"],self.dual,self.options["opacity"])
         self.ontop.set_title_area(self.title_area)
         self.ontop.set_anchor(self.anchor)
         self.ontop.position_changed.connect(self.remember_caption)
         self.ontop.enforce_exclusion=opt.screen and not self.testing
-        self.ontop.exclusion_failed.connect(lambda:self.signals.event.emit(ident,"error","无法将语音字幕排除在画面识别之外，请检查系统桌面模式。"))
+        self.ontop.exclusion_failed.connect(lambda:self.signals.event.emit(ident,"error","无法将语音字幕排除在画面识别之外，请检查系统权限后重试。"))
         self.panel=Bar(self.stop,self.toggle,self.restore)
         self.panel.setScreen(screen)
         self.panel.pin.setChecked(not self.auto_hide)
         self.panel.pin.toggled.connect(lambda pinned:self.set_auto_hide(not pinned))
-        self.panel.exclusion_failed.connect(lambda:self.signals.event.emit(ident,"error","未能排除悬浮控制条，请检查 Windows 桌面模式。"))
+        self.panel.exclusion_failed.connect(lambda:self.signals.event.emit(ident,"error","未能将悬浮控制条排除在画面识别之外，请检查系统权限后重试。"))
         self.panel.level.setVisible(opt.audio)
         self.panel.title_btn.setVisible(opt.screen)
         self.panel.screen_btn.setVisible(opt.screen)
@@ -1099,10 +1153,14 @@ class Main(QWidget):
         self.hide()
         if not self.ontop.open() and opt.screen and not self.testing:
             self.stop()
-            QMessageBox.critical(self,"无法排除翻译层","系统不能将译文排除在截屏之外。请使用标准 Windows 桌面模式，或暂时关闭画面文字。")
+            QMessageBox.critical(
+                self,"无法排除翻译层",
+                "系统不能将译文窗口排除在画面识别之外。请暂时关闭画面文字后重试。" if mac_platform.IS_MAC else
+                "系统不能将译文排除在截屏之外。请使用标准 Windows 桌面模式，或暂时关闭画面文字。")
             return
         if self.use_bar or not self.tray or not self.hotkeys or len(self.hotkeys.handlers)<2:
             self.panel.show()
+            overlay.configure_overlay(self.panel,shadow=False)
             if not overlay.exclude(self.panel) and opt.screen and not self.testing:
                 self.stop()
                 QMessageBox.critical(self,"无法排除控制条","控制条会被录入画面，请在更多选项中关闭悬浮控制条后重试。")
@@ -1319,6 +1377,16 @@ def validate(app,folder):
         speech=None
         import live_audio, numpy as np, soxr
         report["device_count"]=len(live_audio.devices())
+        if mac_platform.IS_MAC:
+            import subprocess
+            import session as session_module
+            helper=session_module.mac_audio_helper()
+            if helper is None:
+                raise RuntimeError("打包结果缺少 macOS 音频桥接程序。")
+            probe=subprocess.run([str(helper),"--probe"],capture_output=True,text=True,timeout=10)
+            report["audio_bridge"]={"path":str(helper),"returncode":probe.returncode,
+                                    "message":(probe.stderr or "").strip()}
+            assert probe.returncode==0 and "TAP_OK" in probe.stderr
         if (dest/"sample.wav").is_file():
             with wave.open(str(dest/"sample.wav")) as wf:
                 assert wf.getnchannels()==1
@@ -1348,6 +1416,9 @@ def validate(app,folder):
 
 def run():
     app=QApplication(sys.argv)
+    app.setApplicationName("LiveLens")
+    app.setApplicationDisplayName("映译 LiveLens")
+    app.setOrganizationName("LiveLens")
     app.setQuitOnLastWindowClosed(False)
     app.setStyle("Fusion")
     app.setStyleSheet(STYLES)
@@ -1367,4 +1438,6 @@ def run():
 
 
 if __name__=="__main__":
+    import multiprocessing
+    multiprocessing.freeze_support()
     sys.exit(run())

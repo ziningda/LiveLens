@@ -95,6 +95,9 @@ class PortableOCR:
 @contextmanager
 def _apartment():
     """One WinRT apartment per capture worker. Respect an existing Qt STA."""
+    if sys.platform == "darwin":
+        yield
+        return
     import winrt.runtime as runtime
     try:
         runtime.init_apartment(runtime.ApartmentType.MULTI_THREADED)
@@ -111,6 +114,9 @@ def _apartment():
 
 def languages() -> list[tuple[str, str]]:
     """Installed OCR packs only. No network or Windows settings changes."""
+    if sys.platform == "darwin":
+        import mac_ocr
+        return mac_ocr.available_languages()
     with _apartment():
         from winrt.windows.media.ocr import OcrEngine
         return [(lang.language_tag, lang.display_name)
@@ -118,6 +124,9 @@ def languages() -> list[tuple[str, str]]:
 
 
 def _native_engines(language: str | None):
+    if sys.platform == "darwin":
+        import mac_ocr
+        return mac_ocr.native_engines(language)
     from winrt.windows.media.ocr import OcrEngine
     installed = list(OcrEngine.available_recognizer_languages)
     if not installed:
@@ -290,6 +299,12 @@ def _missed_bands(gray: bytes, size: tuple[int, int], lines: list[Line]):
 
 
 async def _scan(rgb: Image.Image, data: bytes, engines) -> list[Line]:
+    if sys.platform == "darwin":
+        pages = [
+            engine.scan(rgb, data) if isinstance(engine, PortableOCR) else engine.scan(rgb)
+            for engine in engines
+        ]
+        return pages[0] if len(pages) == 1 else _merge(*pages)
     from winrt.windows.graphics.imaging import BitmapPixelFormat, SoftwareBitmap
     from winrt.windows.storage.streams import Buffer
 
@@ -311,7 +326,10 @@ async def _scan(rgb: Image.Image, data: bytes, engines) -> list[Line]:
 
 
 async def _read(image: Image.Image, engines) -> list[Line]:
-    from winrt.windows.media.ocr import OcrEngine
+    max_dimension = 2560
+    if sys.platform != "darwin":
+        from winrt.windows.media.ocr import OcrEngine
+        max_dimension = min(max_dimension, OcrEngine.max_image_dimension)
 
     w, h = image.size
     if min(w, h) <= 0:
@@ -319,7 +337,7 @@ async def _read(image: Image.Image, engines) -> list[Line]:
     rgb = image.convert("RGB") if image.mode != "RGB" else image
     # Enlarge SD source text; keep UHD inference time bounded.
     long_side = max(w, h)
-    factor = min(2.0, max(1, 1680 / long_side), min(2560, OcrEngine.max_image_dimension) / long_side)
+    factor = min(2.0, max(1, 1680 / long_side), max_dimension / long_side)
     if factor != 1:
         rgb = rgb.resize((max(1, round(w * factor)), max(1, round(h * factor))), Image.Resampling.BILINEAR)
     data = rgb.convert("L").tobytes()
@@ -352,19 +370,29 @@ def _screen(rect: Rect):
     x, y, w, h = rect
     if w < 16 or h < 10:
         raise RuntimeError("所选区域过小，请重新框选完整的直播画面。")
+    if sys.platform == "darwin":
+        # Keep physical Retina pixels instead of mss's default nominal
+        # resolution. The capture rectangle itself remains in logical desktop
+        # points, exactly as Qt reports its screen geometry.
+        from mss import darwin as mss_darwin
+        mss_darwin.IMAGE_OPTIONS = (
+            mss_darwin.kCGWindowImageBoundsIgnoreFraming
+            | mss_darwin.kCGWindowImageShouldBeOpaque
+        )
     with mss.MSS() as screen:
-        desktop = screen.monitors[0]
-        # Qt's fractional display scaling may round a full monitor up by a pixel.
-        dw = desktop["left"] + desktop["width"] - x
-        dh = desktop["top"] + desktop["height"] - y
-        if 0 < w - dw <= 2:
-            w = dw
-        if 0 < h - dh <= 2:
-            h = dh
-        if (x < desktop["left"] or y < desktop["top"] or
-                x + w > desktop["left"] + desktop["width"] or
-                y + h > desktop["top"] + desktop["height"]):
-            raise RuntimeError("画面超出当前桌面范围，请重新框选直播画面。")
+        if sys.platform != "darwin":
+            desktop = screen.monitors[0]
+            # Qt's fractional display scaling may round a full monitor up by a pixel.
+            dw = desktop["left"] + desktop["width"] - x
+            dh = desktop["top"] + desktop["height"] - y
+            if 0 < w - dw <= 2:
+                w = dw
+            if 0 < h - dh <= 2:
+                h = dh
+            if (x < desktop["left"] or y < desktop["top"] or
+                    x + w > desktop["left"] + desktop["width"] or
+                    y + h > desktop["top"] + desktop["height"]):
+                raise RuntimeError("画面超出当前桌面范围，请重新框选直播画面。")
 
         previous = None
 

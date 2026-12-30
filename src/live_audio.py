@@ -4,13 +4,19 @@ from __future__ import annotations
 from collections import deque
 from contextlib import contextmanager
 from queue import Empty, Full, Queue
+import sys
 from threading import Event, Lock
 from time import monotonic
 from typing import Callable
 
 import numpy as np
-import pyaudiowpatch as pa
 import soxr
+
+try:
+    import pyaudiowpatch as pa
+except (ImportError, OSError):
+    # macOS uses the native LiveLensAudio process-tap bridge from session.py.
+    pa = None
 
 _FRAME = 0.020  # PortAudio supplies one 20 ms buffer per callback.
 _RATE = 16000
@@ -22,6 +28,8 @@ _PhraseCallback = Callable[[np.ndarray, float, float], None]
 def _host():
     # PortAudio initialization and shutdown must be serialized even if the UI
     # refreshes the list of outputs while another thread is still stopping.
+    if pa is None:
+        raise RuntimeError("系统播放回环仅在 Windows 上使用 PortAudio。")
     try:
         with _host_lock:
             host = pa.PyAudio()
@@ -42,6 +50,8 @@ def _is_playback(info: dict) -> bool:
 
 def devices() -> list[tuple[int, str]]:
     """List only WASAPI output loopbacks, never microphone endpoints."""
+    if sys.platform == "darwin":
+        return []
     with _host() as host:
         return [
             (info["index"], info["name"].removesuffix(" [Loopback]").strip())
@@ -137,6 +147,8 @@ def capture(
     prepare: _PhraseCallback | None = None,
 ) -> None:
     """Run on a worker. None selects the current default playback device."""
+    if pa is None:
+        raise RuntimeError("当前平台不支持 WASAPI 回环采集。")
     if stop.is_set():
         return
     buffers: Queue = Queue(maxsize=40)

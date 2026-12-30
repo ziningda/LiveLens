@@ -12,7 +12,9 @@ from unittest.mock import patch
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_ocr as ocr
+from fonts import font_path
 
 
 def bulletin() -> Image.Image:
@@ -21,7 +23,7 @@ def bulletin() -> Image.Image:
     draw = ImageDraw.Draw(im)
 
     def text(x, y, size, s, fg="white", font="arialbd.ttf", **kw):
-        family = str(Path(os.environ["WINDIR"], "Fonts", font))
+        family = font_path(font)
         draw.text((x, y), s, font=ImageFont.truetype(family, size), fill=fg, anchor="lt", **kw)
 
     draw.rectangle((16, 14, 252, 73), "#bf1235")
@@ -74,7 +76,7 @@ class TestOCR(unittest.TestCase):
         if not any(s.startswith(("zh-cn", "zh-hans")) for s in self.installed):
             self.skipTest("No Simplified Chinese OCR installed")
         image = Image.new("RGB", (640, 85), "#131722")
-        font = ImageFont.truetype(str(Path(os.environ["WINDIR"], "Fonts", "msyh.ttc")), 42)
+        font = ImageFont.truetype(font_path("msyh.ttc"), 42)
         ImageDraw.Draw(image).text((20, 10), "欢迎收看今天的新闻", font=font, fill="white")
         lines = ocr.recognize(image, "zh-CN")
         self.assertIn("今天的新闻", "".join(s for s, *_ in lines))
@@ -96,7 +98,7 @@ class TestOCR(unittest.TestCase):
         noise = np.random.RandomState(0).normal(80, 60, (48, 128)).clip(0, 255).astype("uint8")
         background = Image.fromarray(noise).resize((1280, 455), Image.Resampling.BICUBIC)
         image.paste(background, (0, 80))
-        font = ImageFont.truetype(str(Path(os.environ["WINDIR"], "Fonts", "arialbd.ttf")), 34)
+        font = ImageFont.truetype(font_path("arialbd.ttf"), 34)
         ImageDraw.Draw(image).text((230, 472), "Thank you for joining us today.", font=font,
                                    fill="white", anchor="lt", stroke_width=2, stroke_fill="black")
         lines = ocr.recognize(image, "en-US")
@@ -108,7 +110,7 @@ class TestOCR(unittest.TestCase):
             self.skipTest("Both Chinese and English OCR required")
         image = bulletin()
         draw = ImageDraw.Draw(image)
-        font = ImageFont.truetype(str(Path(os.environ["WINDIR"], "Fonts", "msyh.ttc")), 44)
+        font = ImageFont.truetype(font_path("msyh.ttc"), 44)
         draw.text((40, 120), "欢迎收看今天的新闻", font=font)
         draw.text((40, 200), "科技新闻 AI 2026", font=font)
         lines = ocr.recognize(image)
@@ -127,7 +129,7 @@ class TestOCR(unittest.TestCase):
         second = first.copy()
         draw = ImageDraw.Draw(second)
         draw.rectangle((204, 667, 1279, 719), "#111520")
-        font = ImageFont.truetype(str(Path(os.environ["WINDIR"], "Fonts", "arial.ttf")), 22)
+        font = ImageFont.truetype(font_path("arial.ttf"), 22)
         draw.text((212, 683), "The dollar remains steady. Rain is expected in Paris.", font=font, anchor="lt")
         frames = (first, first, second, Image.new("RGB", first.size, "black"))
         samples = [mss.ScreenShot.from_size(bytearray(frame.tobytes("raw", "BGRX")), *frame.size)

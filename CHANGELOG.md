@@ -56,6 +56,17 @@
 
 ---
 
+# 未发布 · macOS 桌面版
+
+- 新增 Apple Silicon macOS 桌面版，构建为 `LiveLens.app`，支持 macOS 14.2 或更新版本。
+- 画面识别优先使用 Apple Vision，其余语言回退到随包 Tesseract，继续覆盖 30 种语言。
+- 使用 Core Audio 进程 tap 采集系统声音并排除本程序朗读；朗读改用 macOS 系统语音 `AVSpeechSynthesizer`。
+- 使用 `NSWindow.setSharingType` 防止翻译层、字幕和控制条进入 OCR 截图；Retina 屏按物理像素识别与定位。
+- 新增 `Control+Option+F8/F9` 全局快捷键、macOS 应用包与 `build_macos.sh --check/--zip` 构建流程，以及 macOS 专用回归和原生管线检查。
+- 通用字幕层改用屏幕局部物理像素坐标，修复 Windows 多显示器原点偏移下的同类坐标处理。
+- 同步 v1.0.1 中文质量与语音并行改进：OpenCC 简繁转换、栏目/日期/金额规则、停顿提前识别及译文对比页均随 macOS 包提供。
+- 同步 v1.1.0 的 Windows 一键升级与补丁校验代码；macOS 版仍只检查版本并打开 GitHub 发布页，不会下载或执行 Windows 升级包。
+
 # 映译 LiveLens v1.0.0
 
 首次公开发布，适用于 Windows x64，推荐 Windows 11。

@@ -81,6 +81,7 @@ class PhraseTests(unittest.TestCase):
         self.assertEqual(len(samples), 19200)
 
 
+@unittest.skipUnless(sys.platform == "win32", "WASAPI capture tests run on Windows")
 class LoopbackTests(unittest.TestCase):
     def setUp(self):
         self.loopback = dict(index=10, name="Speaker [Loopback]", isLoopbackDevice=True,

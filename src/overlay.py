@@ -3,35 +3,70 @@ from __future__ import annotations
 import ctypes
 from ctypes import wintypes
 import math
+import sys
 from PySide6.QtCore import Qt, Signal, QRect, QRectF, QPoint, QPointF, QTimer
 from PySide6.QtGui import QPainter, QFont, QFontMetricsF, QPen, QColor
 from PySide6.QtWidgets import QWidget, QApplication
 from headlines import headline_indices
+import mac_platform
 
-_user32 = ctypes.windll.user32
-_user32.SetWindowDisplayAffinity.argtypes = [wintypes.HWND, wintypes.DWORD]
-_user32.SetWindowDisplayAffinity.restype = wintypes.BOOL
+if sys.platform == "win32":
+    _user32 = ctypes.windll.user32
+    _user32.SetWindowDisplayAffinity.argtypes = [wintypes.HWND, wintypes.DWORD]
+    _user32.SetWindowDisplayAffinity.restype = wintypes.BOOL
+else:
+    _user32 = None
 
 
 def exclude(widget, enabled=True):
-    return bool(_user32.SetWindowDisplayAffinity(int(widget.winId()), 0x11 if enabled else 0))
+    if mac_platform.IS_MAC:
+        return mac_platform.exclude_from_capture(widget, enabled)
+    if _user32 is None:
+        return False
+    return bool(_user32.SetWindowDisplayAffinity(widget.winId(), 0x11 if enabled else 0))
+
+
+def configure_overlay(widget, shadow=False):
+    if mac_platform.IS_MAC:
+        return mac_platform.configure_overlay(widget, shadow)
+    return True
 
 
 def font(size, weight=600):
-    f = QFont("Microsoft YaHei UI")
+    f = QFont("PingFang SC" if mac_platform.IS_MAC else "Microsoft YaHei UI")
     f.setPixelSize(max(1, round(size)))
     f.setWeight(QFont.Weight(weight))
     return f
 
 
 def physical(screen, region=None):
-    # On Windows Qt scales monitor sizes, but keeps desktop origins in physical pixels.
+    # On Windows Qt scales monitor sizes, but keeps desktop origins in physical
+    # pixels. macOS screen geometry and mss capture rectangles share one logical
+    # desktop coordinate space; mss returns physical Retina pixels when the
+    # nominal-resolution option is disabled in live_ocr._screen.
     origin = screen.geometry().topLeft()
     ratio = screen.devicePixelRatio()
     if region is None:
         region = QRect(QPoint(0, 0), screen.size())
+    if mac_platform.IS_MAC:
+        return (origin.x() + region.x(), origin.y() + region.y(),
+                region.width(), region.height())
     return (origin.x() + round(region.x() * ratio), origin.y() + round(region.y() * ratio),
             round(region.width() * ratio), round(region.height() * ratio))
+
+
+def display_rect(screen, region=None):
+    """Screen-local physical pixels used by the transparent overlay layer."""
+    ratio = screen.devicePixelRatio()
+    if region is None:
+        region = QRect(QPoint(0, 0), screen.size())
+    return (round(region.x() * ratio), round(region.y() * ratio),
+            round(region.width() * ratio), round(region.height() * ratio))
+
+
+def screen_pixel_size(screen):
+    _, _, width, height = display_rect(screen)
+    return width, height
 
 
 def boxes(labels, width, height, zoom, shown=None):
@@ -266,6 +301,7 @@ class Overlay(QWidget):
 
     def open(self):
         self.show()
+        configure_overlay(self, shadow=False)
         ok=exclude(self)
         self._sync()
         return ok
@@ -352,7 +388,6 @@ class Overlay(QWidget):
         ratio = self.devicePixelRatioF()
         origin = self.screen().geometry().topLeft()
         x,y,w,h = self.region
-        x,y = x-origin.x(),y-origin.y()
         left, top = math.ceil(x/ratio), math.ceil(y/ratio)
         width = max(1, math.floor((x+w)/ratio)-left)
         height = max(1, math.floor((y+h)/ratio)-top)
@@ -388,6 +423,7 @@ class Overlay(QWidget):
         self._place(center,math.ceil(auto.width()/ratio),math.ceil(auto.height()/ratio))
         if not cap.isVisible():
             cap.show()
+            configure_overlay(cap, shadow=False)
             if not exclude(cap) and self.enforce_exclusion:
                 cap.hide()
                 self.exclusion_failed.emit()
@@ -401,7 +437,7 @@ class Overlay(QWidget):
                 ratio = self.devicePixelRatioF()
                 x,y,w,h = self.region
                 p.scale(1/ratio,1/ratio)
-                p.translate(x-self.screen().geometry().x(), y-self.screen().geometry().y())
+                p.translate(x, y)
                 render(p,w,h,self.labels,zoom=self.zoom,opacity=self.opacity,shown=self.shown())
         finally:
             p.end()
@@ -421,6 +457,7 @@ class Picker(QWidget):
         self.show()
         self.raise_()
         self.activateWindow()
+        configure_overlay(self, shadow=False)
 
     def paintEvent(self,event):
         p = QPainter(self)
@@ -477,4 +514,3 @@ class Picker(QWidget):
     def done(self, selection):
         self.hide()
         self.picked.emit(selection)
-
