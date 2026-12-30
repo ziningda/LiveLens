@@ -12,25 +12,10 @@ from types import SimpleNamespace
 from engines import LANGUAGES
 
 
-# Codes exposed by VNRecognizeTextRequest revision 3 on macOS 14/15. Some macOS
-# releases also list Cantonese (yue-*) and South Asian English (ars-SA), which
-# are not part of LiveLens' 30-language selector and are deliberately ignored.
+# The exact supported tags depend on the host version of Vision.
 VISION_LANGUAGES = {
-    "zh": "zh-Hans",
-    "zh-TW": "zh-Hant",
-    "en": "en-US",
-    "ja": "ja-JP",
-    "ko": "ko-KR",
-    "fr": "fr-FR",
-    "es": "es-ES",
-    "de": "de-DE",
-    "it": "it-IT",
-    "pt": "pt-BR",
-    "ru": "ru-RU",
-    "uk": "uk-UA",
-    "th": "th-TH",
-    "vi": "vi-VT",
-    "ar": "ar-SA",
+    "zh", "zh-TW", "en", "ja", "ko", "fr", "es", "de", "it", "pt",
+    "ru", "uk", "th", "vi", "ar",
 }
 
 
@@ -46,18 +31,20 @@ def normalize_language(code: str) -> str:
 def available_languages() -> list[tuple[str, str]]:
     """Return installed Vision languages in the Windows OCR-compatible shape."""
     try:
+        from objc import autorelease_pool
         from Vision import VNRecognizeTextRequest
 
-        languages, _ = (
-            VNRecognizeTextRequest.supportedRecognitionLanguagesForTextRecognitionLevel_revision_error_(
-                0, 3, None
+        with autorelease_pool():
+            languages, _ = (
+                VNRecognizeTextRequest.supportedRecognitionLanguagesForTextRecognitionLevel_revision_error_(
+                    0, 3, None
+                )
             )
-        )
-        return [
-            (str(tag), "Apple Vision · " + (LANGUAGES.get(normalize_language(str(tag)), "") or str(tag)))
-            for tag in languages
-            if normalize_language(str(tag)) in VISION_LANGUAGES
-        ]
+            return [
+                (str(tag), "Apple Vision · " + LANGUAGES[normalize_language(str(tag))])
+                for tag in languages
+                if normalize_language(str(tag)) in VISION_LANGUAGES
+            ]
     except Exception:
         return []
 
@@ -71,29 +58,32 @@ def native_engines(language: str | None) -> list["VisionOCR"]:
         import Vision  # noqa: F401
     except ImportError:
         return []
-    if language:
-        code = normalize_language(language)
-        if code not in VISION_LANGUAGES:
-            return []
-        return [VisionOCR(code)]
-    # The order matters to live_ocr._merge: Latin first, CJK second.
-    return [VisionOCR("en"), VisionOCR("zh")]
+    # Missing languages must fall through to live_ocr's bundled Tesseract packs.
+    tags = {normalize_language(tag): tag for tag, _ in available_languages()}
+    codes = [normalize_language(language)] if language else ["en", "zh"]
+    return [VisionOCR(code, tags[code]) for code in codes if code in tags]
 
 
 class VisionOCR:
     """A tiny Tesseract-like scan adapter backed by VNRecognizeTextRequest."""
 
-    def __init__(self, code: str):
+    def __init__(self, code: str, tag: str):
         if code not in VISION_LANGUAGES:
             raise ValueError(f"Apple Vision 不支持语言 {code}")
         self.code = code
-        self.tag = VISION_LANGUAGES[code]
+        self.tag = tag
         self.recognizer_language = SimpleNamespace(
             language_tag=self.tag,
             display_name="Apple Vision · " + LANGUAGES[code],
         )
 
     def scan(self, image):
+        # This worker has no Cocoa event loop to drain full-frame NSData objects.
+        from objc import autorelease_pool
+        with autorelease_pool():
+            return self._scan(image)
+
+    def _scan(self, image):
         from Foundation import NSData
         from Quartz import (
             CGColorSpaceCreateDeviceRGB,

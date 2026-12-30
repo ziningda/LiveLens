@@ -1,3 +1,17 @@
+# 映译 LiveLens Mac-Pro v1.1.0
+
+[下载 Apple Silicon 版](https://github.com/ziningda/LiveLens/releases/download/mac-pro-v1.1.0/LiveLens-Mac-Pro-1.1.0-macOS-arm64.zip) · [Mac 使用说明](使用说明-macOS.md) · [校验文件](https://github.com/ziningda/LiveLens/releases/download/mac-pro-v1.1.0/LiveLens-Mac-Pro-1.1.0-macOS-arm64.zip.sha256)
+
+感谢 [@NotMeee](https://github.com/NotMeee) 贡献首个 Mac 桌面版本。Mac-Pro 是版本名，搭载 Apple 芯片并运行 macOS 14.2 或以上系统的 Mac 均可使用。
+
+- 支持标题、其他画面文字与语音字幕的独立开关，保留字幕拖动、控制条自动隐藏和双语记录导出。
+- 画面识别优先使用 Apple Vision，内置 30 个 Tesseract 识别包。包含 NLLB、三档 Whisper 模型和中文简繁转换。
+- 通过 Core Audio 读取系统播放声音，使用 macOS 系统语音朗读。首次使用请按系统提示授权。
+- Mac-Pro 独立检查更新并打开对应发布页。Windows v1.1.0 及现有一键升级继续可用。
+- 本版为临时签名，未经 Apple 公证。翻译模型仅供非商业用途。
+
+---
+
 # 映译 LiveLens v1.1.0 · Windows 免安装版
 
 ## 下载映译 LiveLens v1.1.0
@@ -55,17 +69,6 @@
 [使用说明](https://github.com/ziningda/LiveLens/blob/v1.0.1/使用说明.md) · [第三方许可](https://github.com/ziningda/LiveLens/blob/v1.0.1/第三方说明.md) · [反馈问题和建议](https://github.com/ziningda/LiveLens/issues/new/choose) · [返回 v1.0.0](https://github.com/ziningda/LiveLens/releases/tag/v1.0.0)
 
 ---
-
-# 未发布 · macOS 桌面版
-
-- 新增 Apple Silicon macOS 桌面版，构建为 `LiveLens.app`，支持 macOS 14.2 或更新版本。
-- 画面识别优先使用 Apple Vision，其余语言回退到随包 Tesseract，继续覆盖 30 种语言。
-- 使用 Core Audio 进程 tap 采集系统声音并排除本程序朗读；朗读改用 macOS 系统语音 `AVSpeechSynthesizer`。
-- 使用 `NSWindow.setSharingType` 防止翻译层、字幕和控制条进入 OCR 截图；Retina 屏按物理像素识别与定位。
-- 新增 `Control+Option+F8/F9` 全局快捷键、macOS 应用包与 `build_macos.sh --check/--zip` 构建流程，以及 macOS 专用回归和原生管线检查。
-- 通用字幕层改用屏幕局部物理像素坐标，修复 Windows 多显示器原点偏移下的同类坐标处理。
-- 同步 v1.0.1 中文质量与语音并行改进：OpenCC 简繁转换、栏目/日期/金额规则、停顿提前识别及译文对比页均随 macOS 包提供。
-- 同步 v1.1.0 的 Windows 一键升级与补丁校验代码；macOS 版仍只检查版本并打开 GitHub 发布页，不会下载或执行 Windows 升级包。
 
 # 映译 LiveLens v1.0.0
 

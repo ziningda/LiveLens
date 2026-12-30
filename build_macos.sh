@@ -2,20 +2,22 @@
 # Build the standalone macOS LiveLens.app (Apple Silicon).
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$(dirname "$0")" && pwd -P)"
 cd "$ROOT"
 PY="${PYTHON:-$ROOT/venv/bin/python}"
 APP="$ROOT/dist/macos/LiveLens.app"
-ZIP="$ROOT/dist/macos/LiveLens-macOS-arm64-Portable.zip"
 DO_ZIP=0
 DO_CHECK=0
+CHECK_MODE="--check"
 
 for arg in "$@"; do
     case "$arg" in
         --zip) DO_ZIP=1 ;;
         --check) DO_CHECK=1 ;;
+        --headless) CHECK_MODE="--check-offscreen" ;;
         -h|--help)
-            echo "Usage: ./build_macos.sh [--check] [--zip]"
+            echo "Usage: ./build_macos.sh [--headless] [--check] [--zip]"
+            echo "  --headless  test the helper without recording system audio"
             echo "  --check  run the packaged synthetic self-check"
             echo "  --zip    also create a portable zip archive"
             exit 0
@@ -32,22 +34,28 @@ if [ ! -f "$ROOT/src/macos/LiveLensAudio.swift" ]; then
     echo "Missing native audio helper source." >&2
     exit 1
 fi
-if [ "$(uname -s)" != "Darwin" ]; then
-    echo "build_macos.sh must run on macOS." >&2
+if [ "$(uname -s)" != "Darwin" ] || [ "$(uname -m)" != "arm64" ]; then
+    echo "Mac-Pro requires native Apple Silicon macOS." >&2
     exit 1
 fi
+for path in src src/LiveLensAudio build build/mac build/macos-validation dist dist/macos; do
+    if [ -L "$ROOT/$path" ]; then
+        echo "Refusing to build through a symbolic link: $path" >&2
+        exit 1
+    fi
+done
 
 echo "==> Compiling native system-audio bridge"
-ARCH="$(uname -m)"
-if [ "$ARCH" = "arm64" ]; then
-    TARGET="arm64-apple-macos14.2"
-else
-    TARGET="x86_64-apple-macos14.2"
-fi
-xcrun swiftc -O -swift-version 5 -target "$TARGET" \
+xcrun swiftc -O -swift-version 5 -target arm64-apple-macos14.2 \
     -framework Foundation -framework AVFoundation -framework CoreAudio -framework AudioToolbox \
     src/macos/LiveLensAudio.swift -o src/LiveLensAudio
-"$ROOT/src/LiveLensAudio" --probe
+if [ "$CHECK_MODE" = "--check-offscreen" ]; then
+    echo "==> Checking audio helper only. Live system audio capture is not tested."
+    "$ROOT/src/LiveLensAudio" --voices | "$PY" -c \
+        'import json, sys; assert isinstance(json.load(sys.stdin)["voices"], list)'
+else
+    "$ROOT/src/LiveLensAudio" --probe
+fi
 
 echo "==> Verifying offline models and OCR packs"
 "$PY" prepare_assets.py --only models --check
@@ -74,10 +82,7 @@ for file in "使用说明.md" "使用说明-macOS.md" "第三方说明.md" "READ
     if [ -f "$ROOT/$file" ]; then cp "$ROOT/$file" "$RESOURCES_DIR/$file"; fi
 done
 
-# The helper must remain executable after PyInstaller copies it as data.
-chmod +x "$MACOS_DIR/_internal/LiveLensAudio" 2>/dev/null || \
-    chmod +x "$APP/Contents/Frameworks/_internal/LiveLensAudio" 2>/dev/null || \
-    find "$APP" -name LiveLensAudio -type f -exec chmod +x {} +
+test -x "$APP/Contents/Frameworks/LiveLensAudio"
 
 echo "==> Ad-hoc signing the app bundle"
 codesign --force --deep --sign - "$APP"
@@ -90,19 +95,33 @@ if [ "$DO_CHECK" = "1" ] || [ "$DO_ZIP" = "1" ]; then
             --data-format=LEI16@16000 "Good evening. Welcome to the world news."
     fi
     echo "==> Running packaged synthetic self-check"
-    QT_QPA_PLATFORM=offscreen "$APP/Contents/MacOS/LiveLens" --check \
-        "$ROOT/build/macos-validation" >"$ROOT/build/macos-validation/packaged-check.log" 2>&1
+    if ! QT_QPA_PLATFORM=offscreen "$APP/Contents/MacOS/LiveLens" "$CHECK_MODE" \
+        "$ROOT/build/macos-validation" >"$ROOT/build/macos-validation/packaged-check.log" 2>&1; then
+        cat "$ROOT/build/macos-validation/packaged-check.log" >&2
+        if [ -f "$ROOT/build/macos-validation/report.json" ]; then
+            cat "$ROOT/build/macos-validation/report.json" >&2
+        fi
+        exit 1
+    fi
     "$PY" - "$ROOT/build/macos-validation/report.json" <<'PY'
 import json, sys
 report = json.load(open(sys.argv[1], encoding="utf-8"))
 assert report.get("ok") is True, report.get("exception")
+assert len(report.get("bundled_ocr", [])) == 30, "Expected all 30 OCR languages"
+assert report.get("speech"), "Missing offline speech transcription"
 print("packaged self-check ok:", report.get("speech"))
 PY
 fi
 
 if [ "$DO_ZIP" = "1" ]; then
     echo "==> Creating portable archive"
-    rm -f "$ZIP" "$ZIP.sha256"
+    VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
+    if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo "Invalid Mac-Pro release version: $VERSION" >&2
+        exit 1
+    fi
+    ZIP="LiveLens-Mac-Pro-${VERSION}-macOS-arm64.zip"
+    cd "$ROOT/dist/macos"
     ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
     shasum -a 256 "$ZIP" | tee "$ZIP.sha256"
 fi

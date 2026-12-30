@@ -174,7 +174,11 @@ class Session:
             except (OSError, RuntimeError, subprocess.SubprocessError) as err:
                 if self.stop.is_set():
                     return
-                raise RuntimeError(f"无法读取系统播放声音：{err}") from err
+                raise RuntimeError(
+                    f"无法读取系统播放声音：{err}\n"
+                    "请在“系统设置 → 隐私与安全性”中检查系统音频录制权限，"
+                    "授权后重新打开映译。也可先关闭“直播声音”，仅翻译画面。"
+                ) from err
         if self.opt.voice:
             try:
                 self._voice_capture(live_audio, self._on_phrase, level)
@@ -279,9 +283,8 @@ class Session:
 
             header_bytes = bytearray()
             while b"\n" not in header_bytes:
-                piece = read_some(5.0)
-                if piece is None:
-                    raise RuntimeError(helper_error("macOS 音频桥接程序未能启动。"))
+                # A first-use system audio permission prompt can take a while.
+                piece = read_some(60.0)
                 if not piece:
                     raise RuntimeError(helper_error("macOS 音频桥接程序未能启动。"))
                 header_bytes.extend(piece)
@@ -296,8 +299,9 @@ class Session:
             if header.get("format") != "f32le" or rate <= 0 or channels <= 0:
                 raise RuntimeError("macOS 音频桥接返回了不支持的采样格式。")
             if self.opt.voice and not header.get("voice"):
-                self.send("audio_status", "当前系统没有目标语言的朗读语音；语音字幕继续运行。")
-            self.send("audio_status", "正在读取系统播放声音，已排除本程序的朗读")
+                self.send("audio_status", "当前系统没有目标语言的朗读语音，语音字幕继续运行。")
+            else:
+                self.send("audio_status", "正在读取系统播放声音，已排除本程序的朗读")
             phrases = sound.Phrases(rate, on_phrase, self.opt.chunk, self._prepare_pause)
             chunk = int(round(rate * .02)) * channels * 4
             i = 0

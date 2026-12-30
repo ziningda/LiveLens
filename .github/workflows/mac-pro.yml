@@ -1,0 +1,101 @@
+name: Mac-Pro · Apple Silicon
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration/mac-pro]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: '1'
+      NEWS_TEST_WAV: build/macos-validation/sample.wav
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: arm64
+      - name: Check architecture and prepare dependencies
+        run: |
+          sw_vers
+          test "$(uname -m)" = arm64
+          xcrun swiftc --version
+          python -m venv venv
+          venv/bin/python -m pip install --no-cache-dir -r requirements-macos.txt
+          venv/bin/python -m pip check
+      - name: Verify offline assets and create synthetic speech
+        run: |
+          # Reuse only pinned data from the project, never Windows executables.
+          curl -fLsS --retry 3 -o "$RUNNER_TEMP/data.zip" \
+            https://github.com/ziningda/LiveLens/releases/download/v1.1.0/LiveLens-1.1.0-Windows-x64-Portable.zip
+          echo "3e8939c376225c675dc359eed3c946067a666488365260ce38197713ced93cf1  $RUNNER_TEMP/data.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/data.zip" 'LiveLens/models/*' 'LiveLens/ocrpacks/tessdata/*' -d "$RUNNER_TEMP/verified"
+          mv "$RUNNER_TEMP/verified/LiveLens/models" src/
+          mv "$RUNNER_TEMP/verified/LiveLens/ocrpacks/tessdata" ocrpacks/
+          venv/bin/python prepare_assets.py --only models --check
+          venv/bin/python prepare_assets.py --only ocr --check
+          mkdir -p build/macos-validation
+          say -v Samantha -o "$NEWS_TEST_WAV" --data-format=LEI16@16000 'Good evening. Welcome to the world news.'
+      - name: Run unit tests with local models
+        run: PYTHONPATH=src:tests venv/bin/python -m unittest discover -v -s tests -p 'test_*.py'
+      - name: Test synthetic news and speech through the GUI
+        run: PYTHONPATH=src:tests venv/bin/python tests/check_mac_session.py
+      - name: Package, sign locally and run the app offline
+        run: ./build_macos.sh --headless --check --zip
+      - name: Verify the extracted app, checksum and permissions
+        run: |
+          cd dist/macos
+          shasum -a 256 -c *.zip.sha256
+          ditto -x -k LiveLens-Mac-Pro-*.zip "$RUNNER_TEMP/review"
+          APP="$RUNNER_TEMP/review/LiveLens.app"
+          codesign --verify --deep --strict "$APP"
+          test -x "$APP/Contents/MacOS/LiveLens"
+          test -x "$APP/Contents/Frameworks/LiveLensAudio"
+          /usr/libexec/PlistBuddy -c 'Print :NSAudioCaptureUsageDescription' "$APP/Contents/Info.plist"
+          lipo -verify_arch arm64 "$APP/Contents/MacOS/LiveLens"
+          lipo -verify_arch arm64 "$APP/Contents/Frameworks/LiveLensAudio"
+          cd ../..
+          mkdir -p build/unpacked-check
+          cp "$NEWS_TEST_WAV" build/unpacked-check/
+          "$APP/Contents/MacOS/LiveLens" --check-offscreen "$PWD/build/unpacked-check"
+          venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/unpacked-check/report.json").read_text())
+          assert report["ok"] and len(report["bundled_ocr"]) == 30
+          assert report["speech"] and report["titles"]
+          print("Speech:", report["speech"], "Titles:", report["titles"])
+          PY
+      - name: Save validation results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Mac-Pro-validation
+          retention-days: 5
+          if-no-files-found: ignore
+          path: |
+            build/macos-validation/report.json
+            build/macos-validation/packaged-check.log
+            build/unpacked-check/*.png
+            build/unpacked-check/report.json
+      - name: Save verified archive and checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Mac-Pro-arm64
+          retention-days: 2
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            dist/macos/LiveLens-Mac-Pro-*.zip
+            dist/macos/LiveLens-Mac-Pro-*.zip.sha256
+

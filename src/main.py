@@ -38,11 +38,13 @@ import live_ocr
 import updates
 import upgrade
 import update_download
-from updates import VERSION
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtCore import QUrl
 
+VERSION = updates.MAC_VERSION if mac_platform.IS_MAC else updates.VERSION
 
+
+PRODUCT = "LiveLens Mac-Pro" if mac_platform.IS_MAC else "LiveLens"
 
 STYLES = """
 QWidget {color:#17263c; font-family:"Microsoft YaHei UI"; font-size:14px;}
@@ -418,16 +420,20 @@ class Settings(QDialog):
         layout.addWidget(self.auto_main)
         note=label("移回控制条原位置或屏幕顶部中央即可唤出。\n点「固定」让控制条常驻，点「面板」可重新打开主面板。","small")
         layout.addWidget(note)
-        self.auto_update=checked("每天自动检查程序和识别包更新",main.auto_update)
+        self.auto_update=checked("每天自动检查 Mac-Pro 更新" if mac_platform.IS_MAC else
+                                 "每天自动检查程序和识别包更新",main.auto_update)
         layout.addLayout(row(self.auto_update,None,button("立即检查",main.check_now,"textbtn")))
         self.update_info=label(main.update_text,"small")
         self.update_info.setWordWrap(True)
         main.update_message.connect(self.update_info.setText)
         layout.addWidget(self.update_info)
-        self.install=button("一键升级", self.install_update,"light")
-        self.install.setEnabled(main.update_asset is not None)
-        main.update_message.connect(self.refresh_upgrade)
-        layout.addLayout(row(self.install,button("在 GitHub 查看最新正式版",main.open_release,"textbtn")))
+        if mac_platform.IS_MAC:
+            layout.addWidget(button("在 GitHub 查看 Mac-Pro 版本",main.open_release,"textbtn"))
+        else:
+            self.install=button("一键升级", self.install_update,"light")
+            self.install.setEnabled(main.update_asset is not None)
+            main.update_message.connect(self.refresh_upgrade)
+            layout.addLayout(row(self.install,button("在 GitHub 查看最新正式版",main.open_release,"textbtn")))
         self.owner=main
         layout.addLayout(row(None,button("取消",self.reject),button("确定",self.accept,"light")))
 
@@ -444,13 +450,14 @@ class Main(QWidget):
     def __init__(self, test=False):
         super().__init__()
         self.setObjectName("window")
-        self.setWindowTitle("映译  ·  LiveLens v"+VERSION)
+        self.setWindowTitle(f"映译  ·  {PRODUCT} v{VERSION}")
         self.signals=Signals()
         self.signals.event.connect(self.handle)
         self.signals.checked.connect(self.checked_update)
         self.signals.upgrading.connect(self.upgrade_progress)
         self.signals.prepared.connect(self.upgrade_ready)
         self.update_asset=None
+        self.mac_release=updates.MAC_VERSION
         self.upgrade_dialog=None
         self.upgrade_cancel=None
         self.log_dirty=False
@@ -519,7 +526,7 @@ class Main(QWidget):
         self.tray=None
         if not test and QSystemTrayIcon.isSystemTrayAvailable():
             self.tray=QSystemTrayIcon(QApplication.windowIcon(), self)
-            self.tray.setToolTip("映译  ·  LiveLens")
+            self.tray.setToolTip("映译  ·  "+PRODUCT)
             menu=QMenu(self)
             menu.addAction("打开面板",self.restore)
             self.recall=menu.addAction("唤出悬浮控制条",self.recall_bar)
@@ -555,7 +562,7 @@ class Main(QWidget):
         badge.setToolTip("内置画面文字识别包\n"+"、".join(LANGUAGES[c] for c in available if c in LANGUAGES))
         self.update_link=button("发现新版本",self.offer_upgrade,"textbtn")
         self.update_link.hide()
-        top=row(icon,label("映译","heading"),label("LiveLens","brand"),label("v"+VERSION,"small"),None,
+        top=row(icon,label("映译","heading"),label(PRODUCT,"brand"),label("v"+VERSION,"small"),None,
                 button("译文对比",self.open_comparison,"textbtn"),self.update_link,badge,gap=11)
         base.addLayout(top)
         content=QWidget()
@@ -818,8 +825,9 @@ class Main(QWidget):
             QMessageBox.information(self,"映译 · 译文对比","请打开程序旁的「译文对比.html」查看中文翻译样例。")
 
     def open_release(self):
-        if not QDesktopServices.openUrl(QUrl(updates.RELEASE_URL)):
-            QMessageBox.information(self,"映译更新","请在浏览器中访问 "+updates.RELEASE_URL)
+        url=updates.mac_release_url(self.mac_release) if mac_platform.IS_MAC else updates.RELEASE_URL
+        if not QDesktopServices.openUrl(QUrl(url)):
+            QMessageBox.information(self,"映译更新","请在浏览器中访问 "+url)
 
     def check_if_due(self):
         if self.auto_update and updates.due(time.time(),self.last_check):
@@ -837,10 +845,12 @@ class Main(QWidget):
         self.update_message.emit(self.update_text)
         def fetch():
             try:
-                data=updates.latest()
-                result=(updates.compare(data,self.ocr_version),
-                        None if mac_platform.IS_MAC else
-                        update_download.choose_asset(data,VERSION))
+                if mac_platform.IS_MAC:
+                    result=updates.latest_mac()
+                else:
+                    data=updates.latest()
+                    result=(updates.compare(data,self.ocr_version),
+                            update_download.choose_asset(data,VERSION))
             except Exception:
                 result=None
             try:
@@ -852,7 +862,11 @@ class Main(QWidget):
     def checked_update(self,result):
         self.checking=False
         self.update_asset=None
-        if isinstance(result,tuple):
+        if mac_platform.IS_MAC and isinstance(result,str):
+            newer=updates.version_tuple(result)>updates.version_tuple(updates.MAC_VERSION)
+            self.mac_release=result if newer else updates.MAC_VERSION
+            result=["Mac-Pro v"+result] if newer else []
+        elif isinstance(result,tuple):
             result,asset=result
             self.update_asset=None if mac_platform.IS_MAC else asset
         self.update_link.setVisible(bool(result))
@@ -863,6 +877,7 @@ class Main(QWidget):
             self.update_link.setText("一键升级" if self.update_asset else "查看更新")
             self.update_link.setToolTip(self.new_version)
             self.update_text=("发现更新  ·  "+self.new_version if result else
+                              f"Mac-Pro v{updates.MAC_VERSION} 暂无更新" if mac_platform.IS_MAC else
                               f"程序 v{VERSION} 和识别包 v{self.ocr_version} 已是最新正式版")
         self.update_message.emit(self.update_text)
 
@@ -1336,7 +1351,7 @@ class Main(QWidget):
         QApplication.instance().quit()
 
 
-def validate(app,folder):
+def validate(app,folder,*,offscreen=False):
     """Exercise the packed GUI, offline models and OCR using generated fixtures only."""
     report={}
     dest=Path(folder).resolve()
@@ -1383,10 +1398,18 @@ def validate(app,folder):
             helper=session_module.mac_audio_helper()
             if helper is None:
                 raise RuntimeError("打包结果缺少 macOS 音频桥接程序。")
-            probe=subprocess.run([str(helper),"--probe"],capture_output=True,text=True,timeout=10)
-            report["audio_bridge"]={"path":str(helper),"returncode":probe.returncode,
-                                    "message":(probe.stderr or "").strip()}
-            assert probe.returncode==0 and "TAP_OK" in probe.stderr
+            mode="--voices" if offscreen else "--probe"
+            probe=subprocess.run([str(helper),mode],capture_output=True,text=True,timeout=20)
+            report["audio_bridge"]={"mode":mode,"returncode":probe.returncode,
+                                    "system_audio":"untested" if offscreen else "failed"}
+            probe.check_returncode()
+            if offscreen:
+                voices=json.loads(probe.stdout)["voices"]
+                assert isinstance(voices,list)
+                report["audio_bridge"]["voice_count"]=len(voices)
+            else:
+                assert "TAP_OK" in probe.stderr
+                report["audio_bridge"]["system_audio"]="passed"
         if (dest/"sample.wav").is_file():
             with wave.open(str(dest/"sample.wav")) as wf:
                 assert wf.getnchannels()==1
@@ -1417,14 +1440,14 @@ def validate(app,folder):
 def run():
     app=QApplication(sys.argv)
     app.setApplicationName("LiveLens")
-    app.setApplicationDisplayName("映译 LiveLens")
+    app.setApplicationDisplayName("映译 "+PRODUCT)
     app.setOrganizationName("LiveLens")
     app.setQuitOnLastWindowClosed(False)
     app.setStyle("Fusion")
     app.setStyleSheet(STYLES)
     app.setWindowIcon(QIcon(QPixmap.fromImage(sample.mark())))
-    if len(sys.argv)==3 and sys.argv[1]=="--check":
-        return validate(app,sys.argv[2])
+    if len(sys.argv)==3 and sys.argv[1] in ("--check","--check-offscreen"):
+        return validate(app,sys.argv[2],offscreen=sys.argv[1]=="--check-offscreen")
     window=Main()
     window.show()
     if len(sys.argv)==4 and sys.argv[1] in ("--updated","--restored"):

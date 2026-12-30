@@ -113,7 +113,11 @@ chmod +x build_macos.sh
 2. 校验模型与 30 个 OCR 包。
 3. 用 PyInstaller 按 `LiveLens-mac.spec` 生成 `dist/macos/LiveLens.app`。
 4. 把模型、OCR 数据、版本和许可说明放入应用包，执行 ad-hoc 签名。
-5. `--check` 时用打包后的 `LiveLens` 执行 `--check build/macos-validation`，生成截图与 `report.json`；`--zip` 时额外生成 `dist/macos/LiveLens-macOS-arm64-Portable.zip` 及 `.sha256`。
+5. `--check` 时用打包后的 `LiveLens` 执行 `--check build/macos-validation`，生成截图与 `report.json`；`--zip` 时额外生成 `dist/macos/LiveLens-Mac-Pro-1.1.0-macOS-arm64.zip` 及 `.sha256`。
+
+GitHub Actions 的 `Mac-Pro · Apple Silicon` 工作流运行 `./build_macos.sh --headless --check --zip`。它以合成画面和语音验证字幕，执行音频桥的 `--voices` 并在解压后重复自检，不打开桌面或系统录音。真实录音和窗口排除请在已解锁并授权的 Mac 上按下文验证。构建产物只用于审核，不会自动发布。
+
+Mac-Pro 的版本来自 `src/updates.py` 中的 `MAC_VERSION`。使用独立标签 `mac-pro-vX.Y.Z` 和 `LiveLens-Mac-Pro-X.Y.Z-macOS-arm64.zip` 附件，发布时保留 Windows 版本为 Latest。Mac 客户端仅提示下载正式的 Mac-Pro 版本。
 
 完整应用包约 1.6–2 GB。首次从 Finder 打开未公证的本地构建时，系统可能要求在“隐私与安全性”中放行；屏幕录制与系统音频采集权限也需要用户在系统设置中授权。
 

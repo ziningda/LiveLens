@@ -2,7 +2,8 @@
 """Build the standalone macOS LiveLens.app with build_macos.sh."""
 
 from pathlib import Path
-import sys
+import runpy
+import sysconfig
 
 from PyInstaller.utils.hooks import (
     collect_data_files,
@@ -15,9 +16,10 @@ root = Path(SPECPATH)
 src = root / "src"
 icon = src / "lens.icns"
 bridge = src / "LiveLensAudio"
-site = Path(sys.prefix) / "lib" / "python3.12" / "site-packages"
+site = Path(sysconfig.get_path("purelib"))
+version = runpy.run_path(str(src / "updates.py"))["MAC_VERSION"]
 
-datas = [(str(bridge), ".")]
+datas = []
 if icon.is_file():
     datas.append((str(icon), "."))
 datas += collect_data_files("faster_whisper", includes=["assets/*.onnx"])
@@ -31,7 +33,8 @@ for name in ("faster-whisper", "ctranslate2", "tokenizers", "huggingface-hub",
     except Exception:
         pass
 
-binaries = collect_dynamic_libs("ctranslate2")
+binaries = [(str(bridge), ".")]
+binaries += collect_dynamic_libs("ctranslate2")
 binaries += collect_dynamic_libs("onnxruntime")
 
 hidden = [
@@ -62,7 +65,7 @@ exe = COLLECT(
     EXE(
         pyz, a.scripts, [], exclude_binaries=True, name="LiveLens",
         console=False, icon=str(icon) if icon.is_file() else None,
-        upx=False, strip=False, target_arch=None,
+        upx=False, strip=False, target_arch="arm64",
     ),
     a.binaries, a.datas,
     name="LiveLens", upx=False, strip=False,
@@ -71,19 +74,21 @@ app = BUNDLE(
     exe,
     name="LiveLens.app",
     icon=str(icon) if icon.is_file() else None,
-    bundle_identifier="com.livelens.desktop",
-    version="1.1.0",
+    bundle_identifier="com.livelens.desktop.macpro",
+    version=version,
     info_plist={
-        "CFBundleDisplayName": "映译 LiveLens",
+        "CFBundleDisplayName": "映译 LiveLens Mac-Pro",
         "CFBundleName": "LiveLens",
-        "CFBundleShortVersionString": "1.1.0",
-        "CFBundleVersion": "1.1.0",
+        "CFBundleShortVersionString": version,
+        "CFBundleVersion": version,
         "LSMinimumSystemVersion": "14.2",
         "NSHighResolutionCapable": True,
         "NSPrincipalClass": "NSApplication",
+        "NSAudioCaptureUsageDescription":
+            "映译在开启直播声音时读取所有应用的播放声音，用于在本机生成语音字幕。",
         "NSMicrophoneUsageDescription":
             "LiveLens 使用 Core Audio 进程回环读取系统播放声音并排除自身朗读，不使用麦克风。",
-        "NSHumanReadableCopyright": "LiveLens 1.1.0 · 本地离线直播翻译",
+        "NSHumanReadableCopyright": f"LiveLens Mac-Pro {version} · 本地离线直播翻译",
         "LSApplicationCategoryType": "public.app-category.utilities",
     },
 )

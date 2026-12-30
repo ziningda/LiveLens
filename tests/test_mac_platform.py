@@ -6,6 +6,7 @@ import ctypes
 import sys
 import time
 import unittest
+from unittest.mock import patch
 from ctypes import c_double, c_uint32, c_void_p, byref
 from pathlib import Path
 
@@ -13,9 +14,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from PySide6.QtWidgets import QApplication
 
-import mac_platform
-from mac_platform import Hotkeys, _EventHotKeyID, _HOTKEY_SIGNATURE, _carbon
-from main import Main
+if sys.platform == "darwin":
+    import mac_platform
+    from mac_platform import Hotkeys, _EventHotKeyID, _HOTKEY_SIGNATURE, _carbon
+    from main import Main
+
+
+class MacFallbackTests(unittest.TestCase):
+    def test_vision_uses_installed_tags_and_falls_back_for_missing_languages(self):
+        import mac_ocr
+        installed = [("en-US", ""), ("vi-VN", ""), ("zh-Hans", "")]
+        with (patch.object(sys, "platform", "darwin"),
+              patch.dict(sys.modules, {"Foundation": object(), "Quartz": object(), "Vision": object()}),
+              patch.object(mac_ocr, "available_languages", return_value=installed)):
+            self.assertEqual(mac_ocr.native_engines("vi")[0].tag, "vi-VN")
+            self.assertEqual(mac_ocr.native_engines("ar"), [])
+            self.assertEqual([e.code for e in mac_ocr.native_engines(None)], ["en", "zh"])
+
+    def test_audio_failure_includes_permission_guidance(self):
+        from session import Options, Session
+        session = Session(Options((0, 0, 320, 180)), lambda *_: None)
+        with (patch.object(sys, "platform", "darwin"),
+              patch.object(session, "_voice_capture_mac", side_effect=RuntimeError("audio denied"))):
+            with self.assertRaisesRegex(RuntimeError, "系统音频录制权限"):
+                session._audio()
 
 
 @unittest.skipUnless(sys.platform == "darwin", "macOS platform tests")
