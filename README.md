@@ -4,14 +4,11 @@
 
 **[下载 Windows 免安装版 v1.1.0](https://github.com/ziningda/LiveLens/releases/download/v1.1.0/LiveLens-1.1.0-Windows-x64-Portable.zip)**　·　[版本与校验值](https://github.com/ziningda/LiveLens/releases/tag/v1.1.0)　·　[使用说明](使用说明.md)
 
-**[下载 Mac-Pro v1.1.0 · Apple Silicon](https://github.com/ziningda/LiveLens/releases/download/mac-pro-v1.1.0/LiveLens-Mac-Pro-1.1.0-macOS-arm64.zip)**　·　[版本与校验值](https://github.com/ziningda/LiveLens/releases/tag/mac-pro-v1.1.0)　·　[Mac 使用说明](使用说明-macOS.md)
-
 **[下载 Mac v1.1.0 · Apple Silicon](https://github.com/ziningda/LiveLens/releases/download/mac-dot-v1.1.0/LiveLens-1.1.0-Mac-Dot-arm64.zip)**　·　[版本与校验值](https://github.com/ziningda/LiveLens/releases/tag/mac-dot-v1.1.0)　·　[Mac 版使用说明](https://github.com/ziningda/LiveLens/blob/mac-dot-v1.1.0/macdot/USAGE.md)
 
-- **Mac-Pro** 适用于搭载 Apple 芯片的 Mac，要求 macOS 14.2 或更新版本。解压后把 `LiveLens.app` 拖到「应用程序」。本版使用临时签名，未经 Apple 公证。首次打开与权限设置请看 [Mac 使用说明](使用说明-macOS.md)。
-- **Mac** 是从 Windows v1.1.0 独立移植的版本，支持 Apple 芯片，构建目标为 macOS 14 及以上。默认筛选新闻字幕条、角标和人名，支持浏览器全屏字幕及拖动滑块调节语音字号。使用临时签名，未经 Apple 公证。两款 Mac 应用都叫 `LiveLens.app`，请放在不同文件夹，避免替换。
+- **Mac** 是从 Windows v1.1.0 独立移植的版本，支持 Apple 芯片，构建目标为 macOS 14 及以上。默认筛选新闻字幕条、角标和人名，支持浏览器全屏字幕及拖动滑块调节语音字号。使用临时签名，未经 Apple 公证。如果已有同名的 `LiveLens.app`，请解压到独立文件夹，避免覆盖。
 - **Windows** 完整包约 1.57 GB，解压后约 1.88 GB。建议使用 Windows 11。
-- 三个完整包均内置离线模型和 30 个画面识别包，仅供非商业使用。GitHub 的 Source code 压缩包供开发使用。
+- Windows 和 Mac 完整包均内置离线模型和 30 个画面识别包，仅供非商业使用。GitHub 的 Source code 压缩包供开发使用。
 
 ![模拟财经新闻上的三类字幕](界面示例.png)
 
@@ -40,17 +37,17 @@
 | 屏幕字幕 | 主标题之外的画面文字，包括人名、地点、侧栏、副标题和滚动新闻 |
 | 语音字幕 | 根据播放声音生成字幕。可拖动、双击复位，或开启译文朗读 |
 
-主面板和悬浮条都能自动隐藏。Windows 用 Ctrl + Alt，Mac-Pro 用 Control + Option（部分键盘还需 Fn）。按组合键加 **F9** 临时显示原画面，加 **F8** 停止。Mac 版使用 **Control + Option + Command + T** 切换原文与译文，**Control + Option + Command + S** 停止。翻译记录可导出双语文本。
+主面板和悬浮条都能自动隐藏。Windows 版使用 **Ctrl + Alt + F9** 临时显示原画面，**Ctrl + Alt + F8** 停止。Mac 版使用 **Control + Option + Command + T** 切换原文与译文，**Control + Option + Command + S** 停止。翻译记录可导出双语文本。
 
 ## 离线语言支持
 
-随包提供 30 个 [Tesseract 画面识别包](ocrpacks/SOURCE.md)，合计约 77 MB。系统已有对应 Windows OCR 时优先使用。翻译使用 Meta NLLB，语音识别使用 Whisper，可选 Tiny、Base、Small。Windows 和 Mac 版朗读使用 eSpeak NG，Mac-Pro 使用系统语音。使用完整包无需安装 Python、下载模型或提供 API 密钥。
+随包提供 30 个 [Tesseract 画面识别包](ocrpacks/SOURCE.md)，合计约 77 MB。系统已有对应 Windows OCR 时优先使用。翻译使用 Meta NLLB，语音识别使用 Whisper，可选 Tiny、Base、Small。Windows 和 Mac 版均使用 eSpeak NG 朗读译文。使用完整包无需安装 Python、下载模型或提供 API 密钥。
 
 简体中文、繁体中文、英语、日语、韩语、法语、西班牙语、德语、意大利语、葡萄牙语、俄语、阿拉伯语、印地语、泰语、越南语、印度尼西亚语、马来语、荷兰语、波兰语、土耳其语、乌克兰语、希腊语、希伯来语、波斯语、孟加拉语、瑞典语、丹麦语、捷克语、罗马尼亚语、芬兰语。
 
 ## 更新
 
-在「更多选项」中可以立即检查更新，也可以关闭自动检查。默认每天最多查询一次 GitHub 上的最新正式版，按平台匹配发布包。检查更新不会自动安装。Windows 版发现新程序后，先停止翻译，再点「一键升级」；如果没有合适的补丁，会在确认前标明完整包的大小。下载校验未通过时不会安装，安装失败时尝试恢复旧版。Mac-Pro 只检查 Mac-Pro 正式版，点击「查看更新」后从相应发布页下载，退出应用后再替换。Mac 版只检查 `mac-dot-v` 标签的正式版，v1.1.0 需手动下载安装。断网仍可使用翻译。
+在「更多选项」中可以立即检查更新，也可以关闭自动检查。默认每天最多查询一次 GitHub 上的最新正式版，按平台匹配发布包。检查更新不会自动安装。Windows 版发现新程序后，先停止翻译，再点「一键升级」。如果没有合适的补丁，会在确认前标明完整包的大小。下载校验未通过时不会安装，安装失败时尝试恢复旧版。Mac 版只检查 `mac-dot-v` 标签的正式版，v1.1.0 需手动下载安装。断网仍可使用翻译。
 
 Windows 完整包已经包含所有语言。Windows 用户需要单独修复画面识别时，下载[独立识别包](https://github.com/ziningda/LiveLens/releases/download/v1.1.0/LiveLens-OCR-1.0.0.zip)，退出映译，将解压得到的 `ocrpacks` 文件夹放到 `LiveLens.exe` 旁替换原目录。
 
@@ -59,7 +56,7 @@ Windows 完整包已经包含所有语言。Windows 用户需要单独修复画�
 - 程序不提供直播源。请只处理有权观看和翻译的内容。受保护的黑屏和被遮挡的画面无法读取。
 - 画面捕获会读取所选范围内的可见文字。播放声音可能包含其他应用的通知。程序不使用麦克风，不上传直播内容，也不会自动保存录音或录屏。
 - 语音按停顿分段，字幕会有延迟。快速滚动、低清画面、人名和口音可能导致遗漏或误译。自动分类出错时可以框选标题。
-- Windows 版画面字幕要求 Windows 10 2004 或更新版本，朗读建议 Windows 11。Mac-Pro 要求 Apple Silicon 与 macOS 14.2 或更新版本，系统音频采集需要相应的屏幕录制/音频权限，详见 [使用说明-macOS.md](使用说明-macOS.md)。独立 Mac 版请参阅 [Mac 版使用说明](https://github.com/ziningda/LiveLens/blob/mac-dot-v1.1.0/macdot/USAGE.md)。
+- Windows 版画面字幕要求 Windows 10 2004 或更新版本，朗读建议 Windows 11。Mac 版采集画面和系统声音需要相应的系统授权，详见 [Mac 版使用说明](https://github.com/ziningda/LiveLens/blob/mac-dot-v1.1.0/macdot/USAGE.md)。
 
 ## 反馈与建议
 
