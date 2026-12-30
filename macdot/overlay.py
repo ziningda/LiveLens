@@ -25,6 +25,20 @@ def exclude(widget, enabled=True):
         return False
     if enabled and widget.windowType() == Qt.Tool:
         widget.setAttribute(Qt.WA_MacAlwaysShowToolWindow)
+        order = getattr(widget, "overlay_order", None)
+        if order is not None:
+            # QNSPanel is an activating panel even with WA_ShowWithoutActivating.
+            # In another app's fullscreen Space, AppKit then leaves it on the old
+            # desktop despite CanJoinAllSpaces. Restore the mask on every show.
+            if not window.isKindOfClass_(AppKit.NSPanel):
+                return False
+            mask = window.styleMask()
+            if not mask & AppKit.NSWindowStyleMaskNonactivatingPanel:
+                window.setStyleMask_(mask | AppKit.NSWindowStyleMaskNonactivatingPanel)
+            window.setBecomesKeyOnlyIfNeeded_(True)
+            # Qt uses the modal panel level for WindowStaysOnTopHint. Keep the
+            # interactive captions and bar above OCR when Spaces reorders peers.
+            window.setLevel_(AppKit.NSModalPanelWindowLevel + order)
         window.setHidesOnDeactivate_(False)
         window.setCollectionBehavior_(
             AppKit.NSWindowCollectionBehaviorCanJoinAllSpaces |
@@ -185,6 +199,8 @@ def paint_caption(p,r,data,opacity):
 
 class Caption(QWidget):
     """Only this small window consumes mouse events. The OCR layer stays click-through."""
+    overlay_order = 1
+
     def __init__(self, owner):
         super().__init__(owner, Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint |
                          Qt.WindowDoesNotAcceptFocus)
@@ -278,6 +294,8 @@ class RowHandle(QWidget):
     Leave the full overlay permanently click-through. Querying just the
     modifier state needs neither an event tap nor an Accessibility grant.
     """
+    overlay_order = 2
+
     def __init__(self, owner):
         super().__init__(owner, Qt.Tool | Qt.FramelessWindowHint |
                         Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus)
@@ -363,6 +381,7 @@ class RowHandle(QWidget):
 
 
 class Overlay(QWidget):
+    overlay_order = 0
     position_changed = Signal(object)
     exclusion_failed = Signal()
     def __init__(self, screen, rect, zoom, dual, opacity):

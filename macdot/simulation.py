@@ -43,6 +43,67 @@ class Fixture:
         self.closed.set()
 
 
+def check_overlays(window):
+    """Show translated fixtures during an external player's Space transition.
+
+    Only inspect our own NSPanel instances. No pixels or audio from the Mac.
+    The test driver correlates stdout with fullscreen state in its own browser.
+    """
+    import AppKit
+    import objc
+    import json
+    import sample
+
+    app = QApplication.instance()
+    assert window.testing and app.platformName() == "cocoa"
+    window.test_source = Fixture(sample.to_pil(window.canvas.image))
+    window.auto_hide = False
+    window.show()
+    window.go.click()
+    layer, bar = window.ontop, window.panel
+
+    def visible(widget):
+        n = objc.objc_object(c_void_p=int(widget.winId())).window()
+        return bool(widget.isVisible() and widget.windowHandle().isExposed()
+                    and n.isVisible() and n.isOnActiveSpace()
+                    and n.occlusionState() & AppKit.NSWindowOcclusionStateVisible
+                    and n.styleMask() & AppKit.NSWindowStyleMaskNonactivatingPanel)
+
+    try:
+        deadline = time.monotonic() + 25
+        while window.session and not (layer.spoken and layer.rows) and time.monotonic() < deadline:
+            app.processEvents()
+            time.sleep(.02)
+        if not window.session or not layer.spoken or not layer.rows:
+            return 1
+        phrase = layer.spoken
+        layer.expire.stop()
+        start = time.monotonic()
+        renewed = False
+        while window.session and time.monotonic() - start < 12:
+            app.processEvents()
+            if not renewed and time.monotonic() - start >= 6:
+                # Exercise caption recreation and idle bar recall inside the new Space.
+                layer.clear_audio()
+                bar.hide()
+                app.processEvents()
+                layer.set_audio(*phrase)
+                layer.expire.stop()
+                bar.reveal()
+                renewed = True
+            report = dict(ocr=visible(layer), speech=visible(layer.caption), bar=visible(bar),
+                          renewed=renewed, inactive=not AppKit.NSApp.isActive(),
+                          title=any(r.index in layer.title_ids for r in layer.rows),
+                          body=any(r.index not in layer.title_ids for r in layer.rows),
+                          inside=layer.bounds().contains(layer.caption.geometry()))
+            print(json.dumps(report), flush=True)
+            time.sleep(.05)
+        return 0 if renewed else 1
+    finally:
+        window.stop(False)
+        window.hide()
+
+
 def exercise(window, card, dest, report):
     assert window.testing and window.session is None
     app = QApplication.instance()

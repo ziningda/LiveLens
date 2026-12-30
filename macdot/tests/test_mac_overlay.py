@@ -68,10 +68,36 @@ class MacOverlayTests(unittest.TestCase):
             import objc
             for widget in self.layer, self.layer.caption:
                 window = objc.objc_object(c_void_p=int(widget.winId())).window()
+                self.assertTrue(window.styleMask() & AppKit.NSWindowStyleMaskNonactivatingPanel)
                 self.assertFalse(window.hidesOnDeactivate())
                 self.assertTrue(window.collectionBehavior() & AppKit.NSWindowCollectionBehaviorFullScreenAuxiliary)
                 self.assertTrue(window.collectionBehavior() & AppKit.NSWindowCollectionBehaviorCanJoinAllSpaces)
                 self.assertEqual(window.ignoresMouseEvents(), widget is self.layer)
+
+    def test_fullscreen_panel_mask_restored_on_reshow(self):
+        from unittest.mock import MagicMock
+        appkit = MagicMock(NSModalPanelWindowLevel=8, NSWindowStyleMaskNonactivatingPanel=128,
+                           NSWindowCollectionBehaviorCanJoinAllSpaces=1,
+                           NSWindowCollectionBehaviorCanJoinAllApplications=262144,
+                           NSWindowCollectionBehaviorFullScreenAuxiliary=256,
+                           NSWindowCollectionBehaviorTransient=8,
+                           NSWindowCollectionBehaviorIgnoresCycle=64)
+        objc = MagicMock()
+        panel = objc.objc_object.return_value.window.return_value
+        panel.styleMask.return_value = 14
+        with patch.dict(sys.modules, AppKit=appkit, objc=objc), \
+             patch.object(QApplication, "platformName", return_value="cocoa"):
+            for widget, level in [(self.layer,8),(self.layer.caption,9),(self.layer.handle,10)]:
+                panel.reset_mock()
+                self.assertTrue(overlay.exclude(widget))
+                panel.setStyleMask_.assert_called_once_with(142)
+                panel.setCollectionBehavior_.assert_called_once_with(262473)
+                panel.setLevel_.assert_called_once_with(level)
+                panel.setHidesOnDeactivate_.assert_called_once_with(False)
+            panel.reset_mock()
+            panel.styleMask.return_value = 142
+            self.assertTrue(overlay.exclude(self.layer))
+            panel.setStyleMask_.assert_not_called()
 
     def test_eight_combinations_and_rendered_pixels(self):
         layer = self.layer

@@ -10,7 +10,7 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
 import main
-from PySide6.QtCore import QPoint
+from PySide6.QtCore import QPoint, QRect
 from PySide6.QtWidgets import QApplication, QMessageBox
 from session import Label, Session
 
@@ -112,6 +112,56 @@ class ControlChecks(unittest.TestCase):
         self.assertFalse(w.session.opt.screen)
         self.assertTrue(w.session.opt.audio)
         self.assertTrue(w.panel.title_btn.isHidden())
+
+    def test_speech_preserves_video_selection_after_ocr_disabled(self):
+        w=self.w
+        w.stop()
+        area=QRect(56,62,480,270)
+        w.choose.click()
+        w.picker.done(area)
+        w.picture.setChecked(False)
+        w.go.click()
+        self.assertFalse(w.session.opt.screen)
+        self.assertTrue(w.session.opt.audio)
+        self.assertEqual(w.session.opt.rect,area.getRect())
+        now=time.monotonic()
+        w.handle(w.serial,"spoken",(now-1,now,"Hello","你好"))
+        self.assertTrue(w.ontop.caption.isVisible())
+        self.assertTrue(area.contains(w.ontop.caption.geometry()))
+        w.stop()
+        w.monitors.setCurrentIndex(0)
+        w.go.click()
+        self.assertEqual(w.ontop.bounds(),self.app.primaryScreen().geometry())
+        self.assertFalse(w.session.opt.screen)
+
+    def test_audio_only_can_pick_caption_bounds_without_video_consent(self):
+        w=self.w
+        w.stop()
+        w.picture.setChecked(False)
+        self.assertTrue(w.choose.isEnabled() and w.monitors.isEnabled())
+        area=QRect(75,52,420,240)
+        w.choose.click()
+        w.picker.done(area)
+        notices=[]
+        def consent(box):
+            notices.append(box.informativeText())
+            return next(x for x in box.buttons() if x.text()=="允许并开始")
+        with patch.object(w,"testing",False), patch.object(QMessageBox,"exec",return_value=0), \
+             patch.object(QMessageBox,"clickedButton",consent), patch.object(main.capture,"has_permission",return_value=True):
+            w.go.click()
+        self.assertEqual(len(notices),1)
+        self.assertIn("不读取画面",notices[0])
+        self.assertIn("所有应用的系统播放声音",notices[0])
+        self.assertIn("420 × 240",notices[0])
+        self.assertEqual(w.ontop.bounds(),area)
+        self.assertFalse(w.session.opt.screen)
+        self.assertTrue(w.session.opt.audio)
+        self.assertFalse(w.choose.isEnabled() or w.monitors.isEnabled())
+        # Inspect capture arguments without creating a stream, model or worker thread.
+        with patch("session.Translator"), patch("session.Speech"), patch.object(w.session,"_launch"), \
+             patch.object(w.test_source,"start") as start:
+            w.session._load()
+        self.assertEqual(start.call_args.args[:4],(0,area.getRect(),False,True))
 
     def test_permission_cancel_and_denial(self):
         w=self.w

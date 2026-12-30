@@ -228,6 +228,7 @@ class Canvas(QWidget):
 
 
 class Bar(QFrame):
+    overlay_order = 3
     exclusion_failed=Signal()
 
     def __init__(self, stop, toggle, show_main):
@@ -680,6 +681,10 @@ class Main(QWidget):
         details="\n".join("• "+s for s in sources)
         if opt.audio and region is not None and opt.screen:
             details+="\n框选仅限制画面范围，系统声音不受框选限制。"
+        elif opt.audio and not opt.screen:
+            x,y,w,h=opt.rect
+            area=f"框选区域  ({x}, {y})  {w} × {h}" if region is not None else "主屏幕"
+            details+=f"\n语音字幕显示在{area}内。不读取画面，显示范围不限制系统声音。"
         details+="\n\n仅本机处理，不保存或上传录音录屏。字幕开关只影响显示，停止后结束采集。"
         box.setInformativeText(details)
         begin=box.addButton("允许并开始",QMessageBox.AcceptRole)
@@ -719,17 +724,21 @@ class Main(QWidget):
         for w in (self.picture,self.sound,self.source,self.target,self.advanced):
             w.setEnabled(paused)
         for w in (self.monitors,self.choose):
-            w.setEnabled(a and paused)
+            w.setEnabled((a or b) and paused)
+            w.setToolTip("选择全屏或框选视频，限定文字识别和字幕显示范围。" if a else
+                         "选择语音字幕的显示范围。只翻译声音时不读取画面。")
         self.voice.setEnabled(b and paused)
         self.device.setEnabled(b and paused and not voice)
         self.dinput.setEnabled(paused)
         self.go.setEnabled(not self.busy and (a or b))
         self.demo.setEnabled(paused)
         self.go.setText("停止翻译" if self.session else "开始翻译")
-        if voice:
+        if b and not a:
+            self.note.setText("框选视频可定位语音字幕，不读取画面。仍会翻译所有应用的播放声音，排除映译自身。")
+        elif voice:
             self.note.setText("翻译所有应用的系统声音，排除映译自身。使用内置离线语音朗读译文。")
         elif b:
-            self.note.setText("读取系统播放声音，不使用麦克风。"+("画面和声音均在本机处理。" if a else "已关闭画面识别。"))
+            self.note.setText("读取系统播放声音，不使用麦克风。画面和声音均在本机处理。")
         elif a:
             self.note.setText("只识别所选画面。请让直播窗口保持可见，避免其他窗口遮住字幕。")
         else:
@@ -1082,7 +1091,8 @@ class Main(QWidget):
         if self.busy:
             return
         screen=QApplication.primaryScreen()
-        region=self.region if self.picture.isChecked() and self.monitors.currentIndex()>=1 else None
+        # The video rectangle also places speech captions when no pixels are captured.
+        region=self.region if self.monitors.currentIndex()>=1 else None
         rect=overlay.physical(screen,region)
         opt=Options(rect,self.source.currentData(),self.target.currentData(),self.picture.isChecked(),
                     self.sound.isChecked(),self.device.currentData(),self.voice.isChecked() and self.sound.isChecked(),
@@ -1409,6 +1419,9 @@ def run():
         return validate(app,sys.argv[2])
     if not app.primaryScreen():
         return 2
+    if sys.argv[1:]==["--check-overlays"]:
+        from simulation import check_overlays
+        return check_overlays(Main(test=True))
     if sys.argv[1:]==["--news-fixture"]:
         import system_check
         return system_check.player(app)
