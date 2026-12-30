@@ -144,12 +144,13 @@ def paint_rows(p, drawn, opacity):
     p.restore()
 
 
-def render(p, width, height, labels, speech=None, zoom=1.0, bilingual=True, opacity=238, shown=None):
+def render(p, width, height, labels, speech=None, zoom=1.0, bilingual=True, opacity=238, shown=None,
+           speech_zoom=1.0):
     p.save()
     p.setClipRect(QRectF(0, 0, width, height))
     paint_rows(p, boxes(labels, width, height, zoom, shown), opacity)
     if speech:
-        r, data = caption_layout(width, height, labels, speech, zoom, bilingual)
+        r, data = caption_layout(width, height, labels, speech, speech_zoom, bilingual)
         paint_caption(p, r, data, opacity)
     p.restore()
 
@@ -212,7 +213,7 @@ class Caption(QWidget):
         self.offset = None
         self.dragged = False
         self.setCursor(Qt.OpenHandCursor)
-        self.setAccessibleName("语音字幕，按住拖动，双击恢复自动位置")
+        self.setAccessibleName("语音字幕，按住拖动，双击恢复自动位置，右键调节字号")
 
     def paintEvent(self,event):
         if self.data is None:
@@ -236,6 +237,10 @@ class Caption(QWidget):
         self.update()
 
     def mousePressEvent(self,event):
+        if event.button() == Qt.RightButton:
+            self.owner.size_requested.emit()
+            event.accept()
+            return
         if event.button()==Qt.LeftButton:
             self.offset=event.globalPosition()-QRectF(self.geometry()).center()
             self.dragged=False
@@ -383,6 +388,7 @@ class RowHandle(QWidget):
 class Overlay(QWidget):
     overlay_order = 0
     position_changed = Signal(object)
+    size_requested = Signal()
     exclusion_failed = Signal()
     def __init__(self, screen, rect, zoom, dual, opacity):
         super().__init__(None, Qt.FramelessWindowHint | Qt.Tool | Qt.WindowStaysOnTopHint |
@@ -394,6 +400,8 @@ class Overlay(QWidget):
         self.setGeometry(QRect(*rect))
         self.region = rect
         self.zoom, self.dual, self.opacity = zoom, dual, opacity
+        self.speech_zoom = 1.
+        self.sizing = False
         self.labels, self.spoken = [], None
         self.title_visible = self.screen_visible = self.audio_visible = True
         self.title_ids=set()
@@ -528,6 +536,11 @@ class Overlay(QWidget):
         self._restart_timer()
         self._sync()
 
+    def set_speech_size(self, percent, sizing=False):
+        self.speech_zoom = max(50, min(200, percent)) / 100.
+        self.sizing = sizing
+        self._sync()
+
     def reposition(self):
         # Also make the window available to drag during silence.
         if not self.audio_visible:
@@ -562,15 +575,16 @@ class Overlay(QWidget):
         self.anchor=((center.x()-b.left())/b.width(),(center.y()-b.top())/b.height())
 
     def _sync(self):
-        if not (self.audio_visible and self.isVisible() and (self.spoken or self.previewing)):
+        if not (self.audio_visible and self.isVisible() and (self.spoken or self.previewing or self.sizing)):
             self._hide_caption()
             return
         cap=self.caption
         if cap.offset is not None:
             return  # Avoid a layout jump while the next phrase arrives mid-drag.
-        speech = self.spoken or ("","按住拖动语音字幕  ·  双击恢复自动位置")
+        speech = self.spoken or (("Live news", "新闻直播 · 语音字幕") if self.sizing else
+                                 ("","按住拖动语音字幕  ·  双击恢复自动位置"))
         _,_,w,h=self.region
-        auto,cap.data=caption_layout(w,h,self.labels,speech,self.zoom,self.dual)
+        auto,cap.data=caption_layout(w,h,self.visible_labels(),speech,self.speech_zoom,self.dual)
         bounds=self.bounds()
         cx,cy=self.anchor or (auto.center().x()/w,auto.center().y()/h)
         center=QPointF(bounds.x()+cx*bounds.width(),bounds.y()+cy*bounds.height())

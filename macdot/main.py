@@ -38,11 +38,12 @@ from PySide6.QtGui import QIcon, QPainter, QPixmap, QColor, QPen, QPainterPath, 
 from PySide6.QtWidgets import (
     QApplication, QWidget, QLabel, QPushButton, QCheckBox, QComboBox, QVBoxLayout, QHBoxLayout, QFormLayout,
     QFrame, QSizePolicy, QDialog, QMessageBox, QSystemTrayIcon, QMenu,
-    QTextBrowser, QTabWidget, QFileDialog, QProgressBar, QScrollArea, QProgressDialog
+    QTextBrowser, QTabWidget, QFileDialog, QProgressBar, QScrollArea, QProgressDialog, QSlider
 )
 import sample
 import overlay
 from session import Options, Session, translate_frame
+from news_filter import NewsFilter
 from engines import Translator, Speech, LANGUAGES
 import live_ocr
 import capture
@@ -101,6 +102,16 @@ QFrame#bar QPushButton#layer:hover {border:1px solid #65d9c7;}
 QFrame#bar QPushButton#pin:checked {background:#14554f; color:#aeffeb;}
 QFrame#bar QPushButton:disabled {color:#8394a9;}
 QFrame#bar QPushButton#stop { background:#bd3545; }
+QFrame#sizing {background:#102139; border:1px solid #36506b; border-radius:14px;}
+QFrame#sizing QLabel {color:#f1f6ff; font-size:14px; font-weight:600;}
+QFrame#sizing QLabel#percent {color:#78f6da; font-size:16px;}
+QFrame#sizing QPushButton {background:#263e5b; color:white; border:0; min-height:28px;
+                            border-radius:7px; padding:0 10px; font-size:13px;}
+QFrame#sizing QPushButton:hover {background:#375678;}
+QFrame#sizing QPushButton#done {background:#85eed8; color:#102139; font-weight:600;}
+QFrame#sizing QSlider::groove:horizontal {background:#455971; height:5px; border-radius:2px;}
+QFrame#sizing QSlider::sub-page:horizontal {background:#62d9c1; border-radius:2px;}
+QFrame#sizing QSlider::handle:horizontal {width:18px; background:white; border-radius:9px; margin:-7px 0;}
 """
 
 def label(s, kind=""):
@@ -205,6 +216,7 @@ class Canvas(QWidget):
         self.title_ids=set()
         self.title_on=self.screen_on=self.audio_on=True
         self.sample_speech=None
+        self.speech_zoom=1.
         self.setMinimumHeight(150)
         self.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
 
@@ -222,9 +234,84 @@ class Canvas(QWidget):
             if self.labels:
                 shown=overlay.visible_indices(self.labels,self.title_ids,self.title_on,self.screen_on)
                 overlay.render(p,1280,720,self.labels,self.sample_speech if self.audio_on else None,
-                               opacity=255,shown=shown)
+                               opacity=255,shown=shown,speech_zoom=self.speech_zoom)
         finally:
             p.end()
+
+
+class SpeechSize(QFrame):
+    """A nonactivating panel so a drag never takes a fullscreen video off screen."""
+    overlay_order = 4
+    dismissed = Signal()
+
+    def __init__(self, percent, changed):
+        super().__init__(None, Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint |
+                         Qt.WindowDoesNotAcceptFocus)
+        self.setObjectName("sizing")
+        self.setWindowTitle("语音字幕大小")
+        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setFixedWidth(338)
+        layout=QVBoxLayout(self)
+        layout.setContentsMargins(16,14,16,14)
+        layout.setSpacing(8)
+        self.percent=label("", "percent")
+        layout.addLayout(row(label("语音字幕大小"),None,self.percent))
+        self.slider=QSlider(Qt.Horizontal)
+        self.slider.setAccessibleName("语音字幕字号百分比")
+        self.slider.setRange(50,200)
+        self.slider.setSingleStep(1)
+        self.slider.setPageStep(10)
+        self.slider.setFixedHeight(29)
+        self.slider.setCursor(Qt.PointingHandCursor)
+        self.less=button("−",lambda:self.slider.setValue(self.slider.value()-5))
+        self.more=button("＋",lambda:self.slider.setValue(self.slider.value()+5))
+        self.less.setAccessibleName("减小字号")
+        self.more.setAccessibleName("增大字号")
+        layout.addLayout(row(self.less,self.slider,self.more))
+        self.example=label("新闻直播")
+        self.example.setAlignment(Qt.AlignCenter)
+        self.example.setFixedHeight(60)
+        layout.addWidget(self.example)
+        self.reset=button("恢复默认",lambda:self.slider.setValue(100))
+        self.done=button("完成",self.hide,"done")
+        layout.addLayout(row(self.reset,None,self.done))
+        self.slider.setValue(percent)
+        self.preview(percent)
+        self.slider.valueChanged.connect(self.preview)
+        self.slider.valueChanged.connect(changed)
+
+    def preview(self,percent):
+        self.percent.setText(f"{percent}%")
+        self.example.setStyleSheet(f"color:#78f6da;font-size:{round(percent*.21)}px;background:#071421;border-radius:8px")
+        self.less.setEnabled(percent>50)
+        self.more.setEnabled(percent<200)
+
+    def present(self, control):
+        self.adjustSize()
+        bounds=control.screen().availableGeometry()
+        box=control.frameGeometry() if control.isWindow() else control.rect().translated(control.mapToGlobal(control.rect().topLeft()))
+        x=box.center().x()-self.width()//2
+        y=box.bottom()+14
+        if y+self.height()>bounds.bottom():
+            y=box.top()-self.height()-14
+        self.move(max(bounds.left()+5,min(x,bounds.right()-self.width()-5)),
+                  max(bounds.top()+5,min(y,bounds.bottom()-self.height()-5)))
+        self.show()
+        return overlay.exclude(self)
+
+    def hideEvent(self,event):
+        super().hideEvent(event)
+        self.dismissed.emit()
+
+    def paintEvent(self,event):
+        # A translucent top-level tool has no reliable style-sheet backing on Cocoa.
+        p=QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setBrush(QColor("#102139"))
+        p.setPen(QPen(QColor("#36506b"),1))
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(.5,.5,-.5,-.5),14,14)
+        p.end()
 
 
 class Bar(QFrame):
@@ -257,6 +344,9 @@ class Bar(QFrame):
         self.screen_btn.setToolTip("切换标题以外的画面文字，如姓名、侧栏和滚动新闻。")
         self.audio_btn=switch("语音字幕")
         self.locate=QPushButton("定位")
+        self.font_size=QPushButton("字号")
+        self.font_size.setToolTip("拖动滑块调整语音字幕大小，也可右键点语音字幕")
+        self.font_size.setCursor(Qt.PointingHandCursor)
         self.locate.setCursor(Qt.PointingHandCursor)
         self.locate.setToolTip("显示可拖动的语音字幕，双击字幕可恢复自动位置")
         self.eye=button("看原文",toggle)
@@ -271,7 +361,7 @@ class Bar(QFrame):
         self.msg=label("准备中")
         self.msg.setStyleSheet("color:#70e6cd;")
         self.setLayout(row(self.clock,self.level,self.msg,self.title_btn,self.screen_btn,self.audio_btn,
-                           self.locate,self.eye,self.back,self.pin,self.stop_button,gap=6))
+                           self.font_size,self.locate,self.eye,self.back,self.pin,self.stop_button,gap=6))
         self.layout().setContentsMargins(12,6,6,6)
         self.setToolTip("拖动调整位置  ·  ⌃⌥⌘S 停止  ·  ⌃⌥⌘T 显示或隐藏译文")
         self.delta=None
@@ -380,9 +470,12 @@ class Settings(QDialog):
         add("speed","画面扫描间隔",[(.32,"0.32 秒  ·  滚动新闻"),(.48,"0.48 秒  ·  标准"),(.85,"0.85 秒  ·  低占用")])
         add("model","语音识别", [("tiny","快速   Tiny"),("base","均衡   Base"),("small","精细   Small  ·  较慢")])
         add("chunk","最长语音分段",[(2.5,"2.5 秒"),(3.6,"3.6 秒"),(5.,"5 秒")])
-        add("zoom","译文字号",[(.88,"较小"),(1.,"标准"),(1.2,"较大"),(1.4,"特大")])
+        add("zoom","画面译文字号",[(.88,"较小"),(1.,"标准"),(1.2,"较大"),(1.4,"特大")])
         add("opacity","字幕底色",[(255,"黑色实底"),(238,"轻微透明"),(206,"半透明")])
         layout.addLayout(form)
+        self.news_only=checked("只翻译新闻字幕条、角标、人名和标注",main.news_only)
+        self.news_only.setToolTip("默认开启。关闭后将翻译选区内所有可识别的文字，包括背景文字。")
+        layout.addWidget(self.news_only)
         self.dual=checked("语音字幕同时显示原文",main.dual)
         self.bar=checked("显示可拖动的悬浮控制条",main.use_bar)
         self.auto_hide=checked("鼠标离开悬浮控制条 3 秒后自动隐藏",main.auto_hide)
@@ -452,6 +545,9 @@ class Main(QWidget):
         self.title_area=None
         self.title_picker=None
         self.dual=self.use_bar=True
+        self.news_only=True
+        self.speech_percent=100
+        self.size_panel=None
         self.auto_hide=self.auto_main=True
         self.main_hover=time.monotonic()
         self.options=dict(speed=.48,chunk=3.6,model="base",opacity=255,zoom=1.)
@@ -471,6 +567,10 @@ class Main(QWidget):
                 pass
             self.auto_hide=self.prefs.value("controls/autoHide",True,type=bool)
             self.auto_main=self.prefs.value("controls/autoMain",True,type=bool)
+            try:
+                self.speech_percent=max(50,min(200,int(self.prefs.value("voice/sizePercent",100))))
+            except (TypeError,ValueError):
+                self.speech_percent=100
             try:
                 values=tuple(float(self.prefs.value("subtitle/"+axis)) for axis in ("x","y"))
                 if all(0 <= value <= 1 for value in values):
@@ -594,9 +694,11 @@ class Main(QWidget):
         self.show_screen=checked("屏幕字幕")
         self.show_audio=checked("语音字幕")
         self.show_title.setToolTip("画面上的新闻主标题。默认自动判断，也可以框选标题区域。")
-        self.show_screen.setToolTip("标题以外的画面文字，包括人物姓名、侧栏、对白和滚动新闻")
+        self.show_screen.setToolTip("新闻条、姓名、地点、角标和画面标注。默认忽略背景中的零散文字。")
         self.show_audio.setToolTip("只切换语音字幕的显示，语音识别和朗读保持不变")
         self.reset_btn=button("语音复位",self.reset_caption,"textbtn")
+        self.size_btn=button("语音字号",lambda:self.show_size(self.size_btn),"textbtn")
+        self.size_btn.setToolTip("拖动滑块调节语音字幕大小。也可右键点视频上的语音字幕。")
         self.reset_btn.setToolTip("清除手动位置，语音字幕自动避开画面文字")
         self.choose_title=button("框选标题",self.pick_title,"textbtn")
         self.choose_title.setToolTip("在直播画面中框选主标题所在区域，其余文字归入屏幕字幕")
@@ -606,7 +708,7 @@ class Main(QWidget):
         self.show_screen.toggled.connect(self.change_layers)
         self.show_audio.toggled.connect(self.change_layers)
         left.addLayout(row(self.show_title,None,self.show_screen,None,self.show_audio,gap=4))
-        left.addLayout(row(self.choose_title,self.reset_title,None,self.reset_btn,gap=14))
+        left.addLayout(row(self.choose_title,self.reset_title,None,self.size_btn,self.reset_btn,gap=9))
         left.addStretch()
         self.go=button("开始翻译",self.start_stop,"primary")
         left.addWidget(self.go)
@@ -620,12 +722,13 @@ class Main(QWidget):
         layout.setContentsMargins(0,11,0,0)
         layout.setSpacing(10)
         self.canvas=Canvas()
+        self.canvas.speech_zoom=self.speech_percent/100.
         layout.addWidget(self.canvas,1)
         self.sample_title=label("英文新闻示例","status")
         self.demo=button("试译整幅画面",self.preview,"light")
         layout.addLayout(row(self.sample_title,None,self.demo))
         layout.addWidget(rule())
-        helper=label("移到屏幕顶部中央唤出控制条。语音字幕可拖动，双击复位。\n调整标题和屏幕译文时，请按住 ⌥ 再拖动或双击。","small")
+        helper=label("语音字幕可拖动，双击复位，右键调字号。顶部中央可唤出控制条。\n新闻字幕默认过滤背景英文。按住 ⌥ 拖动或双击可调整画面译文。","small")
         helper.setWordWrap(True)
         helper.setMinimumHeight(36)
         layout.addWidget(helper)
@@ -794,11 +897,49 @@ class Main(QWidget):
                 self.toggle()
             self.ontop.reposition()
 
+    def show_size(self,control):
+        if not self.size_panel:
+            self.size_panel=SpeechSize(self.speech_percent,self.change_size)
+            self.size_panel.dismissed.connect(self.finish_size)
+        if self.size_panel.isVisible():
+            self.size_panel.hide()
+            return
+        if not self.size_panel.present(control):
+            self.size_panel.hide()
+            self.set_status("无法显示字号面板，请重新打开映译。")
+            return
+        self.change_size(self.speech_percent)
+
+    def change_size(self,percent):
+        self.speech_percent=percent
+        self.canvas.speech_zoom=percent/100.
+        self.canvas.update()
+        if self.ontop:
+            self.ontop.set_speech_size(percent,True)
+        if self.prefs is not None:
+            self.prefs.setValue("voice/sizePercent",percent)
+
+    def finish_size(self):
+        if self.ontop:
+            self.ontop.set_speech_size(self.speech_percent)
+        if self.prefs is not None:
+            self.prefs.sync()
+
+    def dismiss_size(self):
+        if self.size_panel and self.size_panel.isVisible():
+            self.size_panel.hide()
+
     def settings(self):
+        self.dismiss_size()
         d=Settings(self)
         if d.exec():
             self.options={name:w.currentData() for name,w in d.opts.items()}
             self.dual=d.dual.isChecked()
+            if self.news_only != d.news_only.isChecked():
+                self.news_only=d.news_only.isChecked()
+                self.reset_sample()
+                self.show_screen.setToolTip("翻译字幕条、姓名、地点和角标，过滤零散背景文字。" if self.news_only
+                                            else "当前翻译全部画面文字，可在更多选项中恢复新闻字幕筛选。")
             self.use_bar=d.bar.isChecked()
             self.auto_main=d.auto_main.isChecked()
             self.keep_main.setChecked(not self.auto_main)
@@ -989,9 +1130,12 @@ class Main(QWidget):
         self.reset_title.setEnabled(area is not None and self.picture.isChecked())
         if self.ontop:
             self.ontop.set_title_area(area)
+        if self.session:
+            self.session.title_area=area
         self.set_status("框内为标题字幕，其余画面文字为屏幕字幕" if area else "正在按字号、位置和排版自动判断新闻标题")
 
     def pick_title(self):
+        self.dismiss_size()
         if self.title_picker is not None:
             return
         screen=QApplication.primaryScreen()
@@ -1031,6 +1175,7 @@ class Main(QWidget):
         self.restore()
 
     def pick(self):
+        self.dismiss_size()
         screen=QApplication.primaryScreen()
         self.hide()
         self.picker=overlay.Picker(screen)
@@ -1060,10 +1205,14 @@ class Main(QWidget):
         self.set_status("正在本机识别英文示例，不读取桌面或声音")
         target=self.target.currentData()
         image=self.canvas.image.copy()
+        news_only=self.news_only
         ident=self.serial
         def work():
             try:
-                data=live_ocr.recognize(sample.to_pil(image),"en")
+                rgb=sample.to_pil(image)
+                data=live_ocr.recognize(rgb,"en")
+                if news_only:
+                    data=NewsFilter().select(rgb,data)
                 if not data:
                     raise RuntimeError("无法识别测试画面，请检查程序内置的英语文字识别包。")
                 model=Translator()
@@ -1085,6 +1234,7 @@ class Main(QWidget):
 
 
     def start_stop(self):
+        self.dismiss_size()
         if self.session:
             self.stop()
             return
@@ -1109,6 +1259,8 @@ class Main(QWidget):
         self.seen=set()
         self.tabs.setCurrentIndex(1)
         self.ontop=overlay.Overlay(screen,rect,self.options["zoom"],self.dual,self.options["opacity"])
+        self.ontop.set_speech_size(self.speech_percent)
+        self.ontop.size_requested.connect(lambda:self.show_size(self.ontop.caption))
         self.ontop.set_title_area(self.title_area)
         self.ontop.set_anchor(self.anchor)
         self.ontop.position_changed.connect(self.remember_caption)
@@ -1123,6 +1275,8 @@ class Main(QWidget):
         self.panel.title_btn.setVisible(opt.screen)
         self.panel.screen_btn.setVisible(opt.screen)
         self.panel.audio_btn.setVisible(opt.audio)
+        self.panel.font_size.setVisible(opt.audio)
+        self.panel.font_size.clicked.connect(lambda:self.show_size(self.panel.font_size))
         self.panel.locate.setVisible(opt.audio)
         self.panel.locate.clicked.connect(self.locate_caption)
         self.change_layers()
@@ -1146,7 +1300,8 @@ class Main(QWidget):
             self.panel.start_tracking(screen,opt.screen and not self.testing)
             if self.tray:
                 self.recall.setEnabled(True)
-        self.session=Session(opt,lambda name,payload:self.signals.event.emit(ident,name,payload), self.test_source)
+        self.session=Session(opt,lambda name,payload:self.signals.event.emit(ident,name,payload), self.test_source,
+                             news_only=self.news_only,title_area=self.title_area)
         self.update_visibility()
         self.timer.start()
         self.refresh()
@@ -1182,6 +1337,7 @@ class Main(QWidget):
         self.activateWindow()
 
     def stop(self,restore=True):
+        self.dismiss_size()
         if self.title_picker is not None:
             self.title_picker.hide()
             self.title_picker.deleteLater()
@@ -1256,7 +1412,8 @@ class Main(QWidget):
                     self.record(start,*key)
                 changed.add(key)
             self.seen=changed
-            self.panel.msg.setText(f"画面 {len(items)} 处" if items else "扫描中")
+            self.panel.msg.setText(f"画面 {len(items)} 处" if items else
+                                  ("等待新闻字幕" if self.news_only else "扫描中"))
         elif name=="speech_history":
             start,end,raw,out=data
             self.record(start,"语音",raw,out)
@@ -1362,7 +1519,8 @@ def validate(app,folder):
         assert "两天" in report["news_zh"][1]
         report["news_tw"]=mt.translate(["会议从周一推迟到周五。"],"zh","zh-TW")
         assert "會議" in report["news_tw"][0]
-        txts=live_ocr.recognize(sample.to_pil(frame),"en")
+        rgb=sample.to_pil(frame)
+        txts=NewsFilter().select(rgb,live_ocr.recognize(rgb,"en"))
         result=translate_frame(mt,txts,"en","zh")
         report["frame"]=list(zip([v.raw for v in result],[v.translated for v in result]))
         report["cold_frame_time"]=time.monotonic()-t

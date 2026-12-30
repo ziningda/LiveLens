@@ -78,6 +78,7 @@ def check_overlays(window):
             return 1
         phrase = layer.spoken
         layer.expire.stop()
+        initial_size = layer.caption.data[3].pixelSize()
         start = time.monotonic()
         renewed = False
         while window.session and time.monotonic() - start < 12:
@@ -90,12 +91,16 @@ def check_overlays(window):
                 layer.set_audio(*phrase)
                 layer.expire.stop()
                 bar.reveal()
+                bar.font_size.click()
+                window.size_panel.slider.setValue(140)
                 renewed = True
             report = dict(ocr=visible(layer), speech=visible(layer.caption), bar=visible(bar),
                           renewed=renewed, inactive=not AppKit.NSApp.isActive(),
                           title=any(r.index in layer.title_ids for r in layer.rows),
                           body=any(r.index not in layer.title_ids for r in layer.rows),
-                          inside=layer.bounds().contains(layer.caption.geometry()))
+                          inside=layer.bounds().contains(layer.caption.geometry()),
+                          sizing=bool(renewed and visible(window.size_panel)),
+                          enlarged=layer.caption.data[3].pixelSize() > initial_size)
             print(json.dumps(report), flush=True)
             time.sleep(.05)
         return 0 if renewed else 1
@@ -157,6 +162,31 @@ def exercise(window, card, dest, report):
         assert {r[2] for r in window.records} == {"标题","屏幕","语音"}
         assert not window.isVisible()
         layer.expire.stop()
+        assert window.news_only and window.session.news_only
+        report["news_filter"] = [r.raw for r in layer.labels]
+        assert not any(r.raw.strip()=="12:30" for r in layer.labels)
+        assert any("gold" in r.raw.lower() for r in layer.labels)
+        assert any("london" in r.raw.lower() for r in layer.labels)
+        bar.font_size.click()
+        app.processEvents()
+        dialog=window.size_panel
+        slider=dialog.slider
+        base=layer.caption.data[3].pixelSize()
+        row_size=[r.font.pixelSize() for r in layer.rows]
+        start=slider.mapToGlobal(QPoint(round((slider.width()-18)/3)+9, slider.height()//2))
+        end=start+QPoint(slider.width()//3,0)
+        mouse(slider,QEvent.MouseButtonPress,start)
+        mouse(slider,QEvent.MouseMove,end)
+        mouse(slider,QEvent.MouseButtonRelease,end)
+        assert 125<window.speech_percent<=190 and layer.caption.data[3].pixelSize()>base
+        assert [r.font.pixelSize() for r in layer.rows]==row_size
+        assert area.contains(layer.caption.geometry())
+        report["speech_size_drag"]=[100,window.speech_percent]
+        dialog.grab().save(str(dest/"speech-size.png"))
+        dialog.reset.click()
+        assert window.speech_percent==100 and layer.caption.data[3].pixelSize()==base
+        dialog.done.click()
+        assert not dialog.isVisible()
         toggles=(window.show_title,window.show_screen,window.show_audio)
         bar_buttons=(bar.title_btn,bar.screen_btn,bar.audio_btn)
         report["combinations"]=[]

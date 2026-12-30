@@ -26,6 +26,8 @@ open "$BUILD_ROOT/dist/LiveLens.app"
 - `main.py` 由同标签的 Qt 控制面板、悬浮条、记录和升级窗口移植，偏好独立保存。三种字幕的开关仅控制可见性。采集范围在启动前确认，停止时撤销数据流。切换采集源需先停止。
 - `native/Capture.swift` 通过 ScreenCaptureKit 的主显示器过滤器和源矩形裁剪，过滤当前进程窗口和声音。音频仅来自系统播放混音，框选不限制系统声音。程序不申请麦克风权限，不将媒体写入磁盘。授权失效、屏幕变化或无法排除程序自身都会停采。
 - `capture.py` 将 Swift 的有界缓冲转换为图像和 16 kHz 单声道 PCM。`live_ocr.py` 复用 Tesseract 与原版排版，增加浅底标题、阿拉伯语文字条和中文分段修复。`overlay.py` 用 Qt 逻辑点统一坐标，普通文字区域鼠标穿透。
+- `news_filter.py` 默认在翻译前按字幕条边缘、文字位置、相邻角标和控件特征筛选 OCR 行。手框标题优先。`session.BroadcastRows` 对画面中部标注核对连续两帧，静止画面可复用上次识别结果。移动新闻条和上下角标直接通过版式判断，不等待两帧。无字幕时清空旧译文。测试素材由 `tests/test_news_filter.py` 本地生成。
+- `main.SpeechSize` 是单独的非激活面板。点主面板「语音字号」、悬浮条「字号」或右键点语音字幕打开。滑块调节 50% 到 200%，缩放只作用于语音译文与双语原文，长句自动缩小以适配显示范围。位置复位和字号复位独立。偏好键为 `voice/sizePercent`。
 - `session.py` 继承原始会话的字幕翻译、停顿提前识别与顺序交接。共用原始 `engines.py`、`quality.py`、`news_terms.py`、`headlines.py`，保留小批量、缓存、数字金额修复、简繁转换及过期语音只入记录等策略。`voice.py` 通过 eSpeak NG 合成本机语言，AVAudioPlayer 在本进程播放，避免另开系统播放器。
 - `hotkeys.py` 注册 Control + Option + Command + S 停止、Control + Option + Command + T 切换原文。若冲突可用控制条或菜单栏。
 - `mac_updates.py` 每天按需读取 GitHub 正式版列表，拒绝其他平台渠道、预发布版、错误地址、大小或摘要不符、签名或身份不匹配的包。仅在用户确认后安装。暂存后做 APFS 原子交换，以新应用确认启动为成功依据，失败时交换回退。此试用版没有正式 Developer ID，检查功能可用，真实安装被禁用。
@@ -51,7 +53,7 @@ QT_QPA_PLATFORM=offscreen "$BUILD_ROOT/dist/LiveLens.app/Contents/MacOS/LiveLens
 "$BUILD_ROOT/dist/LiveLens.app/Contents/MacOS/LiveLens" --check-overlays
 ```
 
-该检查只向翻译流程注入内置模拟新闻及合成语音，不申请录屏权限。首次译文出现后显示约 12 秒。第 6 秒重新显示语音字幕及悬浮条，测试全屏中出现的新窗口。终端按时间输出本进程的布尔值。浏览器处于前台且全屏动画结束时，`inactive`、`ocr`、`speech`、`bar`、`title`、`body`、`inside` 均应为 true。重显后 `renewed` 也应为 true。
+该检查只向翻译流程注入内置模拟新闻及合成语音，不申请录屏权限。首次译文出现后显示约 12 秒。第 6 秒重新显示语音字幕及悬浮条，打开字号调节框并设为 140%，测试全屏中出现的新窗口。终端按时间输出本进程的布尔值。浏览器处于前台且全屏动画结束时，`inactive`、`ocr`、`speech`、`bar`、`title`、`body`、`inside` 均应为 true。重显稳定后 `renewed`、`sizing`、`enlarged` 也应为 true。
 
 Qt 报告窗口可见时，原生面板仍可能留在另一个桌面。检查同时核对 AppKit 的当前空间、遮挡状态和非激活面板标记。只开声音时，视频选区用于定位语音字幕，画面采集仍关闭。进入全屏不会自动扩大用户选择的识别区域。
 

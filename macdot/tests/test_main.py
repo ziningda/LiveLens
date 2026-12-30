@@ -10,7 +10,8 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
 import main
-from PySide6.QtCore import QPoint, QRect
+from PySide6.QtCore import QPoint, QRect, Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox
 from session import Label, Session
 
@@ -186,3 +187,63 @@ class ControlChecks(unittest.TestCase):
         self.w.checked_update((["Mac 版 v1.1.1"],{"version":"1.1.1"}))
         self.assertIsNone(self.w.update_asset)
         self.assertEqual(self.w.update_link.text(),"查看更新")
+
+    def test_caption_size_right_click_and_preview_independent_from_ocr(self):
+        w=self.w
+        layer=w.ontop
+        layer.set_audio("News","新闻")
+        layer.set_labels([Label("Live","直播",20,40,130,30)])
+        size=layer.caption.data[3].pixelSize()
+        picture_size=layer.rows[0].font.pixelSize()
+        QTest.mouseClick(layer.caption,Qt.RightButton)
+        editor=w.size_panel
+        self.assertTrue(editor.isVisible())
+        editor.slider.setValue(155)
+        self.assertGreater(layer.caption.data[3].pixelSize(),size)
+        self.assertEqual(layer.rows[0].font.pixelSize(),picture_size)
+        self.assertEqual(editor.percent.text(),"155%")
+        self.assertTrue(layer.bounds().contains(layer.caption.geometry()))
+        editor.less.click()
+        self.assertEqual(w.speech_percent,150)
+        layer.clear_audio()
+        self.assertTrue(layer.caption.isVisible())
+        self.assertFalse(w.records)
+        editor.done.click()
+        self.assertFalse(layer.caption.isVisible())
+        self.assertEqual(w.speech_percent,150)
+        w.stop()
+        w.go.click()
+        self.assertEqual(w.ontop.speech_zoom,1.5)
+        w.panel.font_size.click()
+        editor.reset.click()
+        self.assertEqual(w.speech_percent,100)
+        w.stop()
+        self.assertFalse(editor.isVisible())
+
+    def test_size_editor_respects_hidden_layer_and_percent_limits(self):
+        w=self.w
+        w.show_audio.setChecked(False)
+        w.size_btn.click()
+        editor=w.size_panel
+        editor.slider.setValue(300)
+        self.assertEqual(w.speech_percent,200)
+        editor.slider.setValue(10)
+        self.assertEqual(w.speech_percent,50)
+        self.assertFalse(w.ontop.caption.isVisible())
+        w.show_audio.setChecked(True)
+        self.assertTrue(w.ontop.caption.isVisible())
+        self.assertGreater(editor.grab().toImage().pixelColor(18,18).alpha(),200)
+        editor.done.click()
+        self.assertFalse(w.ontop.caption.isVisible())
+
+    def test_news_filter_default_and_all_text_option(self):
+        self.assertTrue(self.w.session.news_only)
+        self.w.stop()
+        def choose_all(dialog):
+            self.assertTrue(dialog.news_only.isChecked())
+            dialog.news_only.click()
+            return 1
+        with patch.object(main.Settings,"exec",choose_all):
+            self.w.settings()
+        self.w.go.click()
+        self.assertFalse(self.w.session.news_only)
