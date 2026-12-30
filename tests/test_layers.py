@@ -78,6 +78,20 @@ class SubtitleLayers(unittest.TestCase):
         self.mouse(target, QEvent.MouseMove, destination)
         self.mouse(target, QEvent.MouseButtonRelease, destination)
 
+    def test_second_screen_origin_applies_only_to_capture(self):
+        class RetinaScreen:
+            def geometry(self):
+                return QRect(-1440, 60, 1440, 900)
+            def devicePixelRatio(self):
+                return 2.0
+        screen = RetinaScreen()
+        region = QRect(30, 40, 800, 450)
+        for mac, capture in ((True, (-1410, 100, 800, 450)),
+                             (False, (-1380, 140, 1600, 900))):
+            with patch.object(overlay.mac_platform, "IS_MAC", mac):
+                self.assertEqual(overlay.physical(screen, region), capture)
+                self.assertEqual(overlay.display_rect(screen, region), (60, 80, 1600, 900))
+
     def test_layers_show_independently_and_updates_survive_hiding(self):
         # Older two-argument callers expect all OCR text to follow the screen flag.
         self.layer.set_title_area(TOP_AREA)

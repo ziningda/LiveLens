@@ -99,10 +99,21 @@ class TestOCR(unittest.TestCase):
         background = Image.fromarray(noise).resize((1280, 455), Image.Resampling.BICUBIC)
         image.paste(background, (0, 80))
         font = ImageFont.truetype(font_path("arialbd.ttf"), 34)
-        ImageDraw.Draw(image).text((230, 472), "Thank you for joining us today.", font=font,
-                                   fill="white", anchor="lt", stroke_width=2, stroke_fill="black")
+        draw = ImageDraw.Draw(image)
+        text = "Thank you for joining us today."
+        style = dict(font=font, anchor="lt", stroke_width=2)
+        draw.text((230, 472), text, fill="white", stroke_fill="black", **style)
+        left, top, right, bottom = draw.textbbox((230, 472), text, **style)
         lines = ocr.recognize(image, "en-US")
-        self.assertTrue(any("joining us today" in s and abs(472-y) < 8 for s, _, y, *_ in lines), lines)
+        # Vision includes more padding than Windows OCR. Check the actual
+        # rendered line and its centre, where the translated text is placed.
+        match = [(x,y,w,h) for s,x,y,w,h in lines if "joining us today" in s]
+        self.assertEqual(len(match), 1, lines)
+        x,y,w,h = match[0]
+        self.assertLess(abs(y+h/2 - (top+bottom)/2), 8)
+        self.assertLess(abs(x+w/2 - (left+right)/2), 12)
+        overlap = max(0, min(x+w, right)-max(x, left))*max(0, min(y+h, bottom)-max(y, top))
+        self.assertGreater(overlap / (w*h + (right-left)*(bottom-top) - overlap), 0.6)
 
     def test_auto_mixed_bulletin(self):
         if (not any(s.startswith(("zh-cn", "zh-hans")) for s in self.installed)

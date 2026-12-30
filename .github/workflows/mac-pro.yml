@@ -98,4 +98,3 @@ jobs:
           path: |
             dist/macos/LiveLens-Mac-Pro-*.zip
             dist/macos/LiveLens-Mac-Pro-*.zip.sha256
-

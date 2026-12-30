@@ -449,6 +449,21 @@ class Main(QWidget):
     update_message=Signal(str)
     def __init__(self, test=False):
         super().__init__()
+        if test and QApplication.platformName()=="offscreen":
+            # Qt offscreen sometimes starts without a system font database.
+            # Load just the faces used in the synthetic news card and GUI.
+            from PySide6.QtGui import QFontDatabase
+            if "Arial" not in QFontDatabase.families():
+                if mac_platform.IS_WINDOWS:
+                    root=Path(os.environ["WINDIR"])/"Fonts"
+                    fonts=[root/n for n in ("arial.ttf","arialbd.ttf","msyh.ttc")]
+                else:
+                    root=Path("/System/Library/Fonts")
+                    fonts=[root/"Supplemental/Arial.ttf",root/"Supplemental/Arial Bold.ttf",
+                           root/"STHeiti Medium.ttc"]
+                for file in fonts:
+                    if file.is_file():
+                        QFontDatabase.addApplicationFont(str(file))
         self.setObjectName("window")
         self.setWindowTitle(f"映译  ·  {PRODUCT} v{VERSION}")
         self.signals=Signals()
