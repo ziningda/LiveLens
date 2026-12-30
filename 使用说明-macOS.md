@@ -5,7 +5,7 @@
 ## 系统要求
 
 - Apple Silicon（arm64）Mac
-- macOS 14.2 或更新版本（在 macOS 15.7 实测）
+- macOS 14.2 或更新版本
 - 首次运行需要授予系统权限
 
 当前构建为本地 ad-hoc 签名、未做 Apple 公证。首次打开时如被系统阻止，请到“系统设置 → 隐私与安全性”中允许打开，或执行一次 `xattr -dr com.apple.quarantine /Applications/LiveLens.app`。
